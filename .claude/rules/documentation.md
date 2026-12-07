@@ -117,6 +117,9 @@ name beats a comment introducing a block.
 When one is genuinely necessary, it states a constraint the code cannot:
 
 - **Exactly one line.** Never wrapped onto a second, never a paragraph.
+  This is the rule broken most often, because a reason that needs two lines
+  feels worth two lines. It is not: shorten it, or the reason belongs in
+  the pull request.
 - **A few words.** It names the reason, not the mechanism.
 - Placed directly above the line it concerns.
 - Never narrates what the next line does.
@@ -141,6 +144,15 @@ if (!user.isActive()) {
 
 The first states a rule that is invisible in the code. The second repeats
 the line below it in English.
+
+## Files with no doc comment syntax
+
+Shell, YAML, SQL and properties files have no Javadoc. A block at the very
+top of the file is their doc comment, and it may run to a few lines: what
+the file is, and the one constraint a reader needs.
+
+Everything below that header is an inline comment and follows the one line
+rule above.
 
 ## The test before writing either
 
