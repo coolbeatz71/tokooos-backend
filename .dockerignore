@@ -1,0 +1,22 @@
+# Build output
+target/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.template
+
+# Version control
+.git/
+.gitignore
+.gitattributes
+.githooks/
+
+# Tooling that the image never runs
+.claude/
+.github/
+docs/
+scripts/
+crap/
+Dockerfile
+docker-compose*.yml
