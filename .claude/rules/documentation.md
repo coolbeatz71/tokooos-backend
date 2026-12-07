@@ -28,18 +28,44 @@ One exception: an `@Override` that adds nothing to the contract it
 implements carries no block. Repeating the parent's sentence is worse than
 silence, because the two then drift.
 
-## Length
+## Shape
+
+A block opens with **one summary line**, then a blank comment line, then a
+`<p>` paragraph that adds what the summary could not carry. The `<p>` tag
+sits on its own line, which is what the formatter produces.
+
+```java
+/**
+ * Entry point of the API application.
+ *
+ * <p>
+ * Bootstraps Spring Boot and initializes the application context, including
+ * component scanning and auto-configuration. The {@code com.tokooos} package is
+ * the root for scanning, so modules are organized as subpackages beneath it.
+ */
+```
 
 | Element | Budget |
 | --- | --- |
-| Class, record, interface, enum | 2 to 3 lines. What it is, plus one responsibility or constraint if not obvious |
-| Method | 2 to 3 lines. What it does, plus a real caller-facing constraint if one exists |
-| Field, constant | One sentence |
+| Class, record, interface, enum | A summary line, plus one `<p>` paragraph of two or three lines |
+| Method | A summary line. A `<p>` paragraph only when the call has a consequence the signature does not show |
+| Field, constant | One sentence, no paragraph |
 | Enum constant | One short phrase |
 | `@param`, `@return`, `@throws` | One short phrase. Not a sentence, no full stop needed |
 
-When editing a file whose existing blocks run long, shorten them to this
-budget as part of the change.
+A second `<p>` paragraph is allowed where the subject genuinely has two
+separate things to say. A third is a sign the class does too much.
+
+| Rule | |
+| --- | --- |
+| The summary line is a single sentence that ends with a full stop | It is what tooling shows in a list |
+| A paragraph explains the consequence, not the mechanism | How Spring works is Spring's documentation |
+| `{@code ...}` wraps any identifier, package or literal | It reads as code and links where the tooling can |
+| Tags come last, after a blank comment line | `@param`, then `@return`, then `@throws` |
+
+When editing a file whose blocks are shorter than this, bring them up to
+the shape as part of the change. When they run longer, cut the paragraph,
+not the summary.
 
 ## Voice
 
