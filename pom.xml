@@ -31,6 +31,7 @@
         <java.version>25</java.version>
         <spotless.version>2.44.5</spotless.version>
         <spring-modulith.version>2.2.0</spring-modulith.version>
+        <sonar-maven-plugin.version>5.1.0.4751</sonar-maven-plugin.version>
 
         <!-- Lets the integration job skip the unit suite it already ran. -->
         <skipUnitTests>false</skipUnitTests>
@@ -71,6 +72,21 @@
         <dependency>
             <groupId>org.springframework.modulith</groupId>
             <artifactId>spring-modulith-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -250,6 +266,12 @@
             <!-- Computes the CRAP metric from the merged JaCoCo report. The gate that
                  decides what blocks lives in scripts/, because a breach that predates
                  the branch is reported rather than blocking. -->
+            <plugin>
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <version>${sonar-maven-plugin.version}</version>
+            </plugin>
+
             <plugin>
                 <groupId>media.barney</groupId>
                 <artifactId>crap-java-maven-plugin</artifactId>
