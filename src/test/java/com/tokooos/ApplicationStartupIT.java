@@ -1,4 +1,4 @@
-package com.tokooos.api;
+package com.tokooos;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
