@@ -24,9 +24,7 @@ CREATE TABLE events.event_publication (
     )
 );
 
--- The dispatcher asks for incomplete publications, oldest first, on every
--- run. Without this index that question is a sequential scan over every
--- event the system has ever published.
+-- Without this, asking for incomplete publications scans every event ever sent.
 CREATE INDEX ix_event_publication_incomplete
     ON events.event_publication (publication_date)
     WHERE completion_date IS NULL;
