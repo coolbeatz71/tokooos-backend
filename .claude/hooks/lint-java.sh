@@ -5,14 +5,51 @@ set -uo pipefail
 
 payload=$(cat)
 file=$(printf '%s' "$payload" | jq -r '.tool_response.filePath // .tool_input.file_path // empty')
-case "$file" in
-    *.java) ;;
-    *) exit 0 ;;
-esac
 [ -f "$file" ] || exit 0
 
 findings=()
 add() { findings+=("$1"); }
+
+report() {
+    [ ${#findings[@]} -eq 0 ] && exit 0
+    text=$(printf '%s\n' "${findings[@]}" | sed 's/^/- /')
+    jq -nc --arg f "$file" --arg t "$text" '{
+        hookSpecificOutput: {
+            hookEventName: "PostToolUse",
+            additionalContext: ("Project rule check on \($f):\n\($t)\nFix these before moving on.")
+        }
+    }'
+    exit 0
+}
+
+# The header block is allowed to run long; anything below it is one line.
+case "$file" in
+    *.yml|*.yaml|*.sh|*.sql|*.properties|*Dockerfile|Dockerfile*|*.dockerignore)
+        # Only SQL comments start with two dashes; elsewhere that is a long option.
+        case "$file" in
+            *.sql) marker='^[[:space:]]*--' ;;
+            *) marker='^[[:space:]]*#' ;;
+        esac
+        if awk -v m="$marker" '
+            /^[[:space:]]*$/ { next }
+            /^#!/ { next }
+            $0 ~ m {
+                if (body && prev) { found = 1 }
+                prev = 1
+                next
+            }
+            { body = 1; prev = 0 }
+            END { exit found ? 0 : 1 }' "$file"; then
+            add "An inline comment runs over two lines. One line, a few words, or move it to the header."
+        fi
+        report
+        ;;
+esac
+
+case "$file" in
+    *.java) ;;
+    *) exit 0 ;;
+esac
 
 awk '/^[[:space:]]*@Autowired[[:space:]]*$/ { pending = 1; next }
           pending && NF { if ($0 !~ /\(/) { found = 1 } ; pending = 0 }
@@ -39,8 +76,7 @@ fi
 grep -qE '/\*\*.*\*/' "$file" && \
     add "Single-line Javadoc. Always the multiline block form."
 
-# Documentation voice. Only comment lines are scanned, so a method named
-# "noteThat" or a field named "yourId" is not a false positive.
+# Only comment lines are scanned, so a field named yourId is not a false hit.
 comments=$(awk '{ line = $0; sub(/^[[:space:]]+/, "", line);
                   if (line ~ /^(\/\*\*|\*|\/\/)/) print tolower(line) }' "$file")
 

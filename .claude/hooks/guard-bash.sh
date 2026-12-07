@@ -22,8 +22,7 @@ if [[ "$cmd" =~ rm[[:space:]]+-[a-zA-Z]*r[a-zA-Z]*[[:space:]]+(/|~|\$HOME|\.\.)(
     deny "Refusing a recursive delete of a root, home, or parent directory."
 fi
 
-# A branch created with a bad name is renamed later or pushed by accident, so
-# it is refused at creation rather than at push time.
+# Refused at creation, because a bad branch collects commits before any push.
 if [[ "$cmd" =~ git[[:space:]]+(checkout[[:space:]]+-b|switch[[:space:]]+-c|branch[[:space:]]+-m)[[:space:]]+([^[:space:]]+) ]]; then
     candidate="${BASH_REMATCH[2]}"
     root="$(git rev-parse --show-toplevel 2>/dev/null)"
