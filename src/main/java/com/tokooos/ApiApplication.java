@@ -1,4 +1,4 @@
-package com.tokooos.api;
+package com.tokooos;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
