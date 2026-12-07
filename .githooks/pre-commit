@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Formats the staged Java before it becomes a commit.
+# Skips entirely when the change touches no Java, so a documentation commit
+# does not pay for a Maven start-up.
+set -uo pipefail
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+if ! git diff --cached --name-only --diff-filter=ACMR | grep -q '\.java$'; then
+    exit 0
+fi
+
+./mvnw -B -q spotless:apply || exit 1
+
+# spotless:apply rewrites files in place, so anything it touched has to be
+# staged again or the commit records the unformatted version.
+git diff --cached --name-only --diff-filter=ACMR | grep '\.java$' | while IFS= read -r file; do
+    [ -f "$file" ] && git add "$file"
+done
