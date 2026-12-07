@@ -25,7 +25,9 @@ if [ -n "$FILES" ]; then
     fi
 
     if [ ${#CSPELL[@]} -gt 0 ]; then
-        if ! printf '%s\n' "$FILES" | xargs "${CSPELL[@]}" lint --no-progress --no-summary --quiet; then
+        # Without this, cspell exits non-zero when every staged file is ignored.
+        if ! printf '%s\n' "$FILES" | xargs "${CSPELL[@]}" lint \
+            --no-progress --no-summary --quiet --no-must-find-files; then
             printf '%s\n' "${RED}Spelling. Fix the word, or add it to .cspell-words.txt if it is real.${NC}"
             exit 1
         fi
