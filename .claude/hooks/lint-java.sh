@@ -107,12 +107,18 @@ awk '/^[[:space:]]*\/\// { if (prev) { found = 1 } ; prev = 1 ; next } { prev = 
     add "Inline comment runs over two lines. One line, a few words, or make it a doc block."
 
 # A public type with no doc block directly above it.
-awk '/^[[:space:]]*(public|protected)[[:space:]]+((final|abstract|static|sealed)[[:space:]]+)*(class|interface|record|enum)[[:space:]]/ {
-        if (prev !~ /\*\//) { found = 1 }
+awk '
+     /\*\// { doc = 1; next }
+     /^[[:space:]]*@/ { next }
+     /^[[:space:]]*$/ { next }
+     /^[[:space:]]*(public|protected)?[[:space:]]*((final|abstract|static|sealed|non-sealed)[[:space:]]+)*(class|interface|record|enum)[[:space:]]/ {
+         if (!doc) { found = 1 }
+         doc = 0
+         next
      }
-     { prev = $0 }
+     { doc = 0 }
      END { exit found ? 0 : 1 }' "$file" && \
-    add "A public type has no Javadoc block. Everything a person opens carries one."
+    add "A type has no Javadoc block. Everything a person opens carries one."
 grep -qE '^[[:space:]]*//[[:space:]]*[-=_*]{3,}' "$file" && \
     add "Separator comment. Group with a blank line instead."
 if printf '%s' "$file" | grep -q '/internal/domain/'; then
