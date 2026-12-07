@@ -1,0 +1,87 @@
+name: Tests
+
+# Unit and integration suites, each recording its own JaCoCo data file. Both are
+# uploaded because the CRAP job merges them: a method exercised only through a real
+# request scores as untested when unit coverage is read alone, which invents breaches
+# in code that is in fact covered.
+
+on:
+    pull_request:
+        branches: [main, develop]
+    push:
+        branches: [develop]
+
+permissions:
+    contents: read
+
+env:
+    JAVA_VERSION: '25'
+
+jobs:
+    unit:
+        name: Unit
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Setup Java
+              uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: ${{ env.JAVA_VERSION }}
+                  cache: maven
+
+            - name: Run unit tests
+              run: ./mvnw -B test
+
+            - name: Upload unit coverage
+              uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: unit-coverage
+                  path: target/jacoco.exec
+                  retention-days: 7
+
+    architecture:
+        name: Architecture
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Setup Java
+              uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: ${{ env.JAVA_VERSION }}
+                  cache: maven
+
+            # Separate from the unit job so a boundary failure is reported as
+            # itself rather than buried among test failures.
+            - name: Verify module boundaries and layer rules
+              run: ./mvnw -B test -Dtest='*ArchitectureTest'
+
+    integration:
+        name: Integration
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Setup Java
+              uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: ${{ env.JAVA_VERSION }}
+                  cache: maven
+
+            # Containers come from Testcontainers, which the runner already has a
+            # Docker daemon for. No service block, no connection string to keep in sync.
+            - name: Run integration tests
+              run: ./mvnw -B verify -DskipUnitTests=true
+
+            - name: Upload integration coverage
+              uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: integration-coverage
+                  path: target/jacoco-it.exec
+                  retention-days: 7
