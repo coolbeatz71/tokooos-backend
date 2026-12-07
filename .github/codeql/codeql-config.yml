@@ -1,0 +1,22 @@
+name: CodeQL
+
+# Two things this file does, and one it cannot.
+#
+# `paths-ignore` works for the source tree, but for a compiled language CodeQL
+# analyses whatever the build compiles, so it cannot keep test code out. That is
+# done in the workflow instead, by building with test compilation skipped.
+#
+# `query-filters` is the only way to silence a whole class of finding. The
+# security-and-quality suite reports maintainability alongside security, and the
+# maintainability rules fire heavily on generated sources, where the location
+# reported is a path no pattern can match.
+
+paths-ignore:
+    - '**/target/**'
+    - '**/generated-sources/**'
+    - 'src/main/resources/db/migration/**'
+
+query-filters:
+    - exclude:
+          tags contain:
+              - maintainability
