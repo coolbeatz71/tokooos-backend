@@ -7,13 +7,24 @@ import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
  * The database every integration test runs against.
- * One container is shared by the whole suite, because start up dominates the run.
+ *
+ * <p>
+ * One container is shared by the whole suite rather than started per class,
+ * because start up dominates the run. Importing this configuration is all a
+ * test needs to reach a real database.
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class DatabaseContainer {
 
     /**
-     * Supplies the datasource settings, so no connection string is repeated in a test.
+     * Supplies the container the datasource settings are read from.
+     *
+     * <p>
+     * The service connection annotation hands the running container's host,
+     * port and credentials to Spring, so no connection string is repeated in a
+     * test or a properties file.
+     *
+     * @return the container backing every integration test
      */
     @Bean
     @ServiceConnection
