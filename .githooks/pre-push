@@ -10,7 +10,9 @@ set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 
-RED=$'\033[0;31m'; YELLOW=$'\033[1;33m'; NC=$'\033[0m'
+RED=$'\033[0;31m'; YELLOW=$'\033[1;33m'; GREEN=$'\033[0;32m'; NC=$'\033[0m'
+
+printf '%s\n' "${YELLOW}pre-push${NC} checking ${BRANCH}"
 
 for protected in main develop master; do
     if [ "$BRANCH" = "$protected" ]; then
@@ -26,4 +28,6 @@ case "$BRANCH" in
     HEAD|refs/*) exit 0 ;;
 esac
 
-exec "$ROOT/scripts/check-branch-name.sh" "$BRANCH"
+"$ROOT/scripts/check-branch-name.sh" "$BRANCH" || exit 1
+
+printf '%s\n' "${GREEN}pre-push${NC} branch accepted"
