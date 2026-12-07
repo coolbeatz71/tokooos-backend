@@ -4,8 +4,7 @@
 # Three checks, all local and all fast enough to sit in front of a commit:
 #   format   spotless, on the whole tree because it is incremental
 #   crap     crap-java against the merged JaCoCo report, scoped to the changed files
-#   deps     the dependency half of what Trivy scans in CI; the image half needs a
-#            Docker build and stays in CI
+#   deps     the dependency half of what Trivy scans in CI
 #
 # CodeQL is deliberately absent: its CLI is a large download and building a database
 # takes minutes. Read its findings from the last CI run instead.
@@ -36,9 +35,7 @@ FAILED=0
 
 REPORT="target/crap/crap-report.json"
 
-# The plugin computes the metric and exits non-zero on any breach anywhere, so its
-# status is ignored here: scripts/crap-gate.py decides what blocks. It reads the
-# merged JaCoCo report that ./mvnw verify produces.
+# The plugin fails on any breach anywhere, so crap-gate.py decides what blocks.
 compute_crap() {
     if [ ! -f target/site/jacoco/jacoco.xml ]; then
         printf '%s\n' "${YELLOW}crap   skipped: no JaCoCo report. Run ./mvnw verify first.${NC}"
@@ -97,10 +94,7 @@ if compute_crap; then
     fi
 fi
 
-# Trivy rather than OWASP dependency-check: the latter needs an NVD API key and a
-# long first download, which puts it out of reach of a gate that runs before a
-# commit. This is also the same scanner CI runs, so a local pass means the same
-# thing as a CI pass.
+# Trivy, not dependency-check: the latter needs an API key and a long download.
 if [ "$SKIP_DEPS" = false ]; then
     echo "== deps"
     if ! command -v trivy >/dev/null 2>&1; then

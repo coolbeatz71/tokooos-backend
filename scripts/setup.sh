@@ -5,8 +5,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
 GREEN=$'\033[0;32m'; YELLOW=$'\033[1;33m'; NC=$'\033[0m'
 
-# This repository is a submodule, so its hooks directory is not .git/hooks.
-# `--git-path` resolves it wherever git actually keeps it.
+# A submodule keeps its hooks elsewhere, so git is asked where they are.
 HOOKS_DIR="$(git rev-parse --git-path hooks)"
 mkdir -p "$HOOKS_DIR"
 

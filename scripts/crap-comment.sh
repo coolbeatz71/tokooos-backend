@@ -3,11 +3,7 @@
 #
 #   crap-comment.sh REPORT CHANGED_FILES OUTPUT REPO SHA
 #
-# CHANGED_FILES is the diff against the base branch. The distinction that matters:
-# a missing file means the diff could not be computed, so everything is reported;
-# an empty file is a real answer, meaning this change touched no Java, so nothing
-# is attributed to it. Collapsing those two cases is how a report ends up claiming
-# a pull request introduced debt that predates it.
+# A missing diff and an empty diff mean different things and are treated so.
 set -uo pipefail
 
 REPORT="${1:?report}"
@@ -31,8 +27,7 @@ repo, sha = os.environ.get("REPO", ""), os.environ.get("SHA", "")
 
 
 def touched(method):
-    # No list at all means the diff could not be read, so fall back to reporting
-    # everything. An empty list is a real answer: this change touched no Java.
+    # A missing list means the diff failed; an empty one means no Java changed.
     if not changed_known:
         return True
     if not changed:

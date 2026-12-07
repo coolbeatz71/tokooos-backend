@@ -27,9 +27,7 @@ case "$MODE" in
             *) exit 0 ;;
         esac
 
-        # Nothing staged in Java means nothing for the format or CRAP gate to
-        # judge, so a documentation or configuration commit passes straight
-        # through rather than paying for a Maven start-up.
+        # No staged Java means nothing to judge, so skip the Maven start-up.
         if ! git diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep -q '\.java$'; then
             exit 0
         fi
