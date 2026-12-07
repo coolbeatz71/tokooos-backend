@@ -50,7 +50,7 @@ Work in order and keep the raw output of each step.
 
 **"No data" is never "no findings".** If `ci-findings.sh` says a workflow
 has not run on this branch, those boxes stay empty and the verdict says so.
-Reporting an unrun scan as clean is the worst thing you can do here.
+Reporting a scan that never ran as clean is the worst thing you can do here.
 
 ## Part two: review
 
