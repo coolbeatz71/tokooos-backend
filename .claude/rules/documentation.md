@@ -1,0 +1,150 @@
+---
+paths:
+  - "src/**/*.java"
+---
+
+# Documentation
+
+Java's equivalent of XML documentation is **Javadoc**: a `/** ... */` block
+above the element, with `@param`, `@return` and `@throws` tags.
+
+| XML doc | Javadoc |
+| --- | --- |
+| `<summary>` | The first sentence of the block. No tag |
+| `<param name="x">` | `@param x` |
+| `<returns>` | `@return` |
+| `<exception cref="T">` | `@throws T` |
+| `<inheritdoc />` | `{@inheritDoc}`, or no block at all on an `@Override` |
+| `<see cref="T" />` | `{@link T}` |
+| `<c>code</c>` | `{@code code}` |
+| `<remarks>` | Another sentence in the same block, only for a caller-facing constraint |
+
+## What carries a doc block
+
+Everything a person opens: every class, record, interface and enum; every
+method, public and private alike; every field, constant and enum constant.
+
+One exception: an `@Override` that adds nothing to the contract it
+implements carries no block. Repeating the parent's sentence is worse than
+silence, because the two then drift.
+
+## Length
+
+| Element | Budget |
+| --- | --- |
+| Class, record, interface, enum | 2 to 3 lines. What it is, plus one responsibility or constraint if not obvious |
+| Method | 2 to 3 lines. What it does, plus a real caller-facing constraint if one exists |
+| Field, constant | One sentence |
+| Enum constant | One short phrase |
+| `@param`, `@return`, `@throws` | One short phrase. Not a sentence, no full stop needed |
+
+When editing a file whose existing blocks run long, shorten them to this
+budget as part of the change.
+
+## Voice
+
+**A doc block explains what the code is or does. It is not addressed to
+anyone.**
+
+| Never | Because |
+| --- | --- |
+| "We", "our", "let us" | There is no author in documentation |
+| "You", "your", "note that", "keep in mind" | It is not addressed to a reader |
+| "This method...", "This class..." | The reader can see what it sits above. Start with the verb or the noun |
+| "Here we...", "In this implementation..." | Narration of the writing, not of the code |
+| "As requested", "as discussed", "per the spec" | A conversation leaking into a file |
+| "Previously...", "changed from...", "now also..." | History belongs in the commit and the pull request |
+| "TODO", "FIXME", "HACK" | Either fix it or open an issue. A comment is not a tracker |
+| "Simple", "just", "obviously", "easy" | It is not simple to whoever hits the bug |
+| Any mention of AI, a model, an assistant or a prompt | Never, anywhere in the repository |
+
+**Write the third person, present tense, declarative.** Start a class block
+with a noun phrase and a method block with a verb.
+
+Good:
+
+```java
+/**
+ * A login session for one authenticated device.
+ * A session expires on its own or is revoked deliberately.
+ */
+public final class Session extends AggregateRoot {
+
+    /**
+     * The hashed refresh token for this session.
+     * The raw token is never stored.
+     */
+    private String refreshTokenHash;
+
+    /**
+     * Revokes the session and records why.
+     * A session already revoked is left untouched.
+     *
+     * @param reason why the session ended
+     * @return true when this call changed the status
+     */
+    public boolean revoke(RevokeReason reason) { ... }
+}
+```
+
+Bad, and why:
+
+```java
+/**
+ * This class represents a Session entity which we use to track user logins.
+ * Note that you should call revoke() when you want to end it.
+ * Previously this was handled by the UserEntity but we moved it here.
+ */
+```
+
+Four faults in three lines: it addresses a reader, it narrates its own
+history, it says "this class" above a class, and it instructs rather than
+describes.
+
+## What never goes in a doc block
+
+- Design rationale or architecture narration. That is the pull request.
+- How another component uses this one. That is the other component's doc.
+- A restatement of a specification, or a reference to one by number.
+- Benchmark numbers, dates, ticket identifiers, or author names.
+
+## Inline comments
+
+**The first rule is to not need one.** A longer, more precise name beats a
+short name with a comment explaining it. An extracted method with a clear
+name beats a comment introducing a block.
+
+When one is genuinely necessary, it states a constraint the code cannot:
+
+- **Exactly one line.** Never wrapped onto a second, never a paragraph.
+- **A few words.** It names the reason, not the mechanism.
+- Placed directly above the line it concerns.
+- Never narrates what the next line does.
+- Never cites a document, ticket or specification identifier.
+- Never explains why a change is correct, or what it used to be.
+- Never a decorative separator.
+- A comment the author deleted stays deleted.
+
+Good:
+
+```java
+// Status is checked after the password, or a refusal reveals the account exists.
+if (!user.isActive()) {
+```
+
+Bad:
+
+```java
+// Check if the user is active
+if (!user.isActive()) {
+```
+
+The first states a rule that is invisible in the code. The second repeats
+the line below it in English.
+
+## The test before writing either
+
+Ask what a reader loses if the comment is deleted. If the answer is
+nothing, delete it. If the answer is a rule, keep it and make it one line.
+If the answer is "they would not understand the code", the code is what
+needs changing.
