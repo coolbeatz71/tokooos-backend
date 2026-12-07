@@ -7,15 +7,23 @@ import org.springframework.context.annotation.Import;
 
 /**
  * Boots the whole application against a real database.
- * The thinnest integration test there is: it asserts only that startup succeeded.
+ *
+ * <p>
+ * The thinnest integration test there is: it asserts only that start up
+ * succeeded, which is enough to prove the wiring, the configuration and the
+ * migrations agree with each other.
  */
 @SpringBootTest
 @Import(DatabaseContainer.class)
 class ApplicationStartupIT {
 
     /**
-     * Fails when a bean cannot be built, a required setting is missing,
-     * a migration cannot run, or the mapping disagrees with the schema.
+     * Starts the context and fails on anything that stops it.
+     *
+     * <p>
+     * A failure here means a bean cannot be built, a required setting is
+     * missing, a migration cannot run, or the mapping disagrees with the
+     * schema.
      */
     @Test
     void startsWithEveryBeanWiredAndTheMappingValid() {
