@@ -18,5 +18,6 @@ class ApplicationStartupIT {
      * a migration cannot run, or the mapping disagrees with the schema.
      */
     @Test
-    void startsWithEveryBeanWiredAndTheMappingValid() {}
+    void startsWithEveryBeanWiredAndTheMappingValid() {
+    }
 }
