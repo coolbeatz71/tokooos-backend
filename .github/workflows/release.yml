@@ -1,0 +1,43 @@
+name: Release
+
+# Versioning, the changelog and the tag, all derived from the commit history.
+#
+# Nothing here releases on its own. The action keeps one pull request open,
+# rewriting it as work lands on main, and merging that pull request is the
+# release decision. The version comes from the commit types: a `fix` is a
+# patch, a `feat` a minor, a `BREAKING CHANGE` footer a major.
+#
+# The maven strategy also opens a second, smaller pull request after each
+# release, moving the pom to the next SNAPSHOT. That is Maven convention, not
+# a misfire: between releases the pom must not claim to be a released version.
+
+on:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+jobs:
+    release-please:
+        name: Release PR
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            pull-requests: write
+        outputs:
+            released: ${{ steps.release.outputs.release_created }}
+            tag: ${{ steps.release.outputs.tag_name }}
+        steps:
+            - name: Maintain the release pull request
+              id: release
+              uses: googleapis/release-please-action@v5
+              with:
+                  config-file: release-please-config.json
+                  manifest-file: .release-please-manifest.json
+
+            # The tag is what a deployment should refer to, so the image build
+            # hooks in here once a Dockerfile exists, gated on `released`.
+            - name: Report
+              if: steps.release.outputs.release_created
+              run: echo "Released ${{ steps.release.outputs.tag_name }}"
