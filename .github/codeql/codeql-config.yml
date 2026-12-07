@@ -1,5 +1,3 @@
-name: CodeQL
-
 # Two things this file does, and one it cannot.
 #
 # `paths-ignore` works for the source tree, but for a compiled language CodeQL
@@ -11,6 +9,7 @@ name: CodeQL
 # maintainability rules fire heavily on generated sources, where the location
 # reported is a path no pattern can match.
 
+name: CodeQL
 paths-ignore:
     - '**/target/**'
     - '**/generated-sources/**'
