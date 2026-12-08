@@ -37,6 +37,21 @@ class LayerDependencyArchitectureTest {
             .dependOnClassesThat()
             .resideInAnyPackage("..shared.application..", "..shared.infrastructure..", "..shared.presentation..");
 
+    /** The application layer may name a port, never the library behind one. */
+    @ArchTest
+    static final ArchRule applicationKnowsNoProvider = noClasses()
+            .that()
+            .resideInAPackage("..shared.application..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(
+                    "..shared.infrastructure..",
+                    "..shared.presentation..",
+                    "org.springframework.data..",
+                    "org.hibernate..",
+                    "org.postgresql..",
+                    "org.testcontainers..");
+
     /** Mapping annotations are allowed inward; the framework itself is not. */
     @ArchTest
     static final ArchRule theInnerTiersAreFreeOfSpring = noClasses()
