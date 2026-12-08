@@ -9,7 +9,9 @@ package com.tokooos.shared.application.failure;
  */
 public class BadRequestException extends RuntimeException {
 
-    /** The input that was wrong, so a form can mark it. */
+    /**
+     * The input that was wrong, so a form can mark it.
+     */
     private final String field;
 
     /**
