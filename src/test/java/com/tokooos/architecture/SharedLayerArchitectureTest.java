@@ -22,14 +22,22 @@ class SharedLayerArchitectureTest {
      * Every module this product will hold, named here and nowhere in shared.
      */
     private static final String[] MODULES = {
-            "..identity..", "..content..", "..artist..", "..engagement..", "..community..",
-            "..moment..", "..loyalty..", "..challenge..", "..media..", "..notification.."
+            "..identity..",
+            "..content..",
+            "..artist..",
+            "..engagement..",
+            "..community..",
+            "..moment..",
+            "..loyalty..",
+            "..challenge..",
+            "..media..",
+            "..notification.."
     };
 
     /**
      * Shared code may be used by any module and may therefore know none of them.
      */
     @ArchTest
-    static final ArchRule sharedNamesNoModule = noClasses().that().resideInAPackage("..shared..").should()
-            .dependOnClassesThat().resideInAnyPackage(MODULES);
+    static final ArchRule sharedNamesNoModule = noClasses().that().resideInAPackage(
+            "..shared..").should().dependOnClassesThat().resideInAnyPackage(MODULES);
 }
