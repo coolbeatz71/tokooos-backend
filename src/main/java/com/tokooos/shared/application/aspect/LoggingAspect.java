@@ -21,7 +21,9 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class LoggingAspect {
 
-    /** After validation, so a rejected input is never reported as a run. */
+    /**
+     * After validation, so a rejected input is never reported as a run.
+     */
     public static final int ORDER = 20;
 
     /**
@@ -31,7 +33,7 @@ public class LoggingAspect {
      * @return whatever the handler returned
      * @throws Throwable whatever the handler threw
      */
-    @Around("execution(* com.tokooos..*Handler.handle(..))")
+    @Around("execution(* com.tokooos.shared.application.handler.CommandHandler+.handle(..)) || execution(* com.tokooos.shared.application.handler.QueryHandler+.handle(..))")
     public Object logOutcome(ProceedingJoinPoint joinPoint) throws Throwable {
         String handler = joinPoint.getSignature().getDeclaringType().getSimpleName();
         long startedAt = System.nanoTime();
