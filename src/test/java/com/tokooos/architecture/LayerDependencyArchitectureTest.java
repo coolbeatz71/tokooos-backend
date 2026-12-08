@@ -18,7 +18,9 @@ import com.tngtech.archunit.lang.ArchRule;
 @AnalyzeClasses(packages = "com.tokooos", importOptions = ImportOption.DoNotIncludeTests.class)
 class LayerDependencyArchitectureTest {
 
-    /** The kernel is the innermost tier and answers to nothing. */
+    /**
+     * The kernel is the innermost tier and answers to nothing.
+     */
     @ArchTest
     static final ArchRule kernelDependsOnNothingOfOurs = noClasses()
             .that()
@@ -28,7 +30,9 @@ class LayerDependencyArchitectureTest {
             .resideInAnyPackage("..shared.domain..", "..shared.application..", "..shared.infrastructure..",
                     "..shared.presentation..");
 
-    /** Finding things is an application concern, so the kernel never learns about it. */
+    /**
+     * Finding things is an application concern, so the kernel never learns about it.
+     */
     @ArchTest
     static final ArchRule domainKnowsOnlyTheKernel = noClasses()
             .that()
@@ -37,7 +41,9 @@ class LayerDependencyArchitectureTest {
             .dependOnClassesThat()
             .resideInAnyPackage("..shared.application..", "..shared.infrastructure..", "..shared.presentation..");
 
-    /** The application layer may name a port, never the library behind one. */
+    /**
+     * The application layer may name a port, never the library behind one.
+     */
     @ArchTest
     static final ArchRule applicationKnowsNoProvider = noClasses()
             .that()
@@ -52,7 +58,9 @@ class LayerDependencyArchitectureTest {
                     "org.postgresql..",
                     "org.testcontainers..");
 
-    /** Mapping annotations are allowed inward; the framework itself is not. */
+    /**
+     * Mapping annotations are allowed inward; the framework itself is not.
+     */
     @ArchTest
     static final ArchRule theInnerTiersAreFreeOfSpring = noClasses()
             .that()
@@ -60,6 +68,39 @@ class LayerDependencyArchitectureTest {
             .should()
             .dependOnClassesThat()
             .resideInAnyPackage("org.springframework..");
+
+    /**
+     * A provider is a choice the inner tiers are not allowed to depend on.
+     */
+    @ArchTest
+    static final ArchRule theInnerTiersNameNoProvider = noClasses()
+            .that()
+            .resideInAnyPackage("..shared.kernel..", "..shared.domain..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(
+                    "org.hibernate..",
+                    "org.postgresql..",
+                    "org.testcontainers..",
+                    "com.zaxxer..",
+                    "redis..",
+                    "io.lettuce..");
+
+    /**
+     * No layer reaches into a module's infrastructure.
+     *
+     * <p>
+     * Allowed to match nothing until the first module exists, which is why it is
+     * written now rather than remembered later.
+     */
+    @ArchTest
+    static final ArchRule nothingReachesIntoModuleInfrastructure = noClasses()
+            .that()
+            .resideInAnyPackage("..shared..", "..internal.domain..", "..internal.application..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("..internal.infrastructure..")
+            .allowEmptyShould(true);
 
     /**
      * A module's own domain must not acquire the notion of a repository.
