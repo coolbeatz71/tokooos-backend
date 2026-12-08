@@ -22,9 +22,10 @@ coverage:
                 threshold: 0%
                 informational: false
 
-# Codecov stays quiet on the pull request. The Quality workflow posts one
-# comment carrying CRAP and the analyser results, and a second voice saying
-# the same thing differently is noise.
+# Codecov stays quiet on the pull request. The Tests workflow posts the coverage
+# comment, which reports the suites side by side rather than merged, and the
+# Quality workflow posts CRAP and the analyser results. A third voice saying the
+# same thing differently is noise.
 comment: false
 
 ignore:
