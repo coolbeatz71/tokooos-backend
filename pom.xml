@@ -31,6 +31,7 @@
         <spotless.version>2.44.5</spotless.version>
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <sonar-maven-plugin.version>5.1.0.4751</sonar-maven-plugin.version>
+        <archunit.version>1.5.1</archunit.version>
 
         <!-- Lets the integration job skip the unit suite it already ran. -->
         <skipUnitTests>false</skipUnitTests>
@@ -76,6 +77,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>${archunit.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
