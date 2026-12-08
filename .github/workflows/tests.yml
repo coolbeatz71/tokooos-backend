@@ -41,6 +41,16 @@ jobs:
                   path: target/jacoco.exec
                   retention-days: 7
 
+            # The report, kept apart from the data file: the CRAP job reads the one
+            # and the comment reads the other, and sharing an artifact would collide.
+            - name: Upload the unit coverage report
+              uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: unit-coverage-report
+                  path: target/site/jacoco/jacoco.xml
+                  retention-days: 7
+
             # The report, not the data file: Codecov reads the XML JaCoCo writes.
             - name: Report unit coverage
               uses: codecov/codecov-action@v5
@@ -95,6 +105,16 @@ jobs:
                   path: target/jacoco-it.exec
                   retention-days: 7
 
+            # The report, kept apart from the data file: the CRAP job reads the one
+            # and the comment reads the other, and sharing an artifact would collide.
+            - name: Upload the integration coverage report
+              uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: integration-coverage-report
+                  path: target/site/jacoco/jacoco.xml
+                  retention-days: 7
+
             - name: Report integration coverage
               uses: codecov/codecov-action@v5
               with:
@@ -105,3 +125,55 @@ jobs:
                   fail_ci_if_error: true
               env:
                   CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+    coverage-report:
+        name: Coverage Report
+        runs-on: ubuntu-latest
+        needs: [unit, architecture, integration]
+        if: github.event_name == 'pull_request'
+        permissions:
+            contents: read
+            pull-requests: write
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Download the unit coverage report
+              uses: actions/download-artifact@v4
+              with:
+                  name: unit-coverage-report
+                  path: coverage/unit
+
+            - name: Download the integration coverage report
+              uses: actions/download-artifact@v4
+              with:
+                  name: integration-coverage-report
+                  path: coverage/integration
+
+            # The diff sets the scope, so the comment mirrors this change rather
+            # than listing every gap the repository already had.
+            - name: Compute what this change touched
+              run: |
+                  mkdir -p coverage
+                  git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+                  git diff --name-only --diff-filter=ACMR FETCH_HEAD HEAD -- 'src/main/java' \
+                    > coverage/changed-src.txt || true
+                  git diff -U0 --diff-filter=ACMR FETCH_HEAD HEAD -- 'src/main/java' \
+                    > coverage/diff-u0.txt || true
+
+            - name: Build the coverage comment
+              run: |
+                  python3 scripts/coverage-comment.py \
+                    --unit coverage/unit/jacoco.xml \
+                    --integration coverage/integration/jacoco.xml \
+                    --diff coverage/diff-u0.txt \
+                    --changed coverage/changed-src.txt \
+                    --repo "${{ github.repository }}" \
+                    --pull "${{ github.event.pull_request.number }}" \
+                    --out coverage/comment.md
+
+            - name: Post the coverage comment
+              uses: marocchino/sticky-pull-request-comment@v2
+              with:
+                  header: test-coverage
+                  number: ${{ github.event.pull_request.number }}
+                  path: coverage/comment.md
