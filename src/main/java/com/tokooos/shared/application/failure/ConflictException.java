@@ -9,7 +9,9 @@ package com.tokooos.shared.application.failure;
  */
 public class ConflictException extends RuntimeException {
 
-    /** The constraint that refused, named as the client knows it. */
+    /**
+     * The constraint that refused, named as the client knows it.
+     */
     private final String constraint;
 
     /**
