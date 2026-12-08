@@ -10,9 +10,13 @@ package com.tokooos.shared.kernel;
  */
 public enum AuditActor {
 
-    /** A background job, a seeder or a migration. No request was in flight. */
+    /**
+     * A background job, a seeder or a migration. No request was in flight.
+     */
     SYSTEM,
 
-    /** An unauthenticated request, such as registration or sign in. */
+    /**
+     * An unauthenticated request, such as registration or sign in.
+     */
     ANONYMOUS
 }
