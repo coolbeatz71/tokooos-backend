@@ -12,7 +12,9 @@ import java.time.Duration;
  */
 public class RateLimitExceededException extends RuntimeException {
 
-    /** How long the caller should wait before trying again. */
+    /**
+     * How long the caller should wait before trying again.
+     */
     private final Duration retryAfter;
 
     /**
