@@ -18,24 +18,34 @@ import java.util.UUID;
 @MappedSuperclass
 public abstract class Entity {
 
-    /** Assigned by the application, never by a database sequence. */
+    /**
+     * Assigned by the application, never by a database sequence.
+     */
     @Id
     @Column(nullable = false, updatable = false)
     protected UUID id;
 
-    /** Written by the auditing listener. Application code never assigns it. */
+    /**
+     * Written by the auditing listener. Application code never assigns it.
+     */
     @Column(name = "created_at", nullable = false, updatable = false)
     protected Instant createdAt;
 
-    /** The member who created the row, or null when the actor was not one. */
+    /**
+     * The member who created the row, or null when the actor was not one.
+     */
     @Column(name = "created_by", updatable = false)
     protected UUID createdBy;
 
-    /** Written by the auditing listener on every change. */
+    /**
+     * Written by the auditing listener on every change.
+     */
     @Column(name = "updated_at", nullable = false)
     protected Instant updatedAt;
 
-    /** The member who last changed the row, or null when the actor was not one. */
+    /**
+     * The member who last changed the row, or null when the actor was not one.
+     */
     @Column(name = "updated_by")
     protected UUID updatedBy;
 
@@ -90,7 +100,9 @@ public abstract class Entity {
      * <p>
      * Two entities of the same type are the same entity when they carry the same
      * identifier. An entity without one equals only itself, so an unsaved object
-     * never collides with another.
+     * never collides with another. A lazily loaded association is a generated
+     * subclass rather than the type itself, so the check accepts either side
+     * being a subtype of the other.
      *
      * @param other the object to compare against
      * @return true when both are the same type and carry the same identifier
@@ -100,7 +112,11 @@ public abstract class Entity {
         if (this == other) {
             return true;
         }
-        if (!(other instanceof Entity that) || !getClass().equals(other.getClass())) {
+        if (!(other instanceof Entity that)) {
+            return false;
+        }
+        // A lazily loaded association is a generated subclass, so compare both ways round.
+        if (!getClass().isInstance(other) && !other.getClass().isInstance(this)) {
             return false;
         }
         return id != null && id.equals(that.id);
