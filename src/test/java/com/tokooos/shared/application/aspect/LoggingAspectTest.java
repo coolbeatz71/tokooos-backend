@@ -26,6 +26,11 @@ import org.slf4j.LoggerFactory;
 class LoggingAspectTest {
 
     /**
+     * Long enough to cross the aspect's threshold without slowing the suite.
+     */
+    private static final long SLOW_ENOUGH_MILLIS = 3_010;
+
+    /**
      * Collects what the aspect logged, so the test can read it back.
      */
     private final ListAppender<ILoggingEvent> recorded = new ListAppender<>();
@@ -77,6 +82,24 @@ class LoggingAspectTest {
 
         assertThatThrownBy(() -> aspect.logOutcome(joinPoint)).isInstanceOf(IllegalStateException.class);
         assertThat(messages()).singleElement().asString().contains("failed", "IllegalStateException");
+    }
+
+    /**
+     * Confirms a handler that runs long is reported as slow rather than fine.
+     *
+     * @throws Throwable when the join point does
+     */
+    @Test
+    void reportsASlowHandlerAsSlow() throws Throwable {
+        ProceedingJoinPoint joinPoint = joinPointReturning("handled");
+        when(joinPoint.proceed()).then(invocation -> {
+            Thread.sleep(SLOW_ENOUGH_MILLIS);
+            return "handled";
+        });
+
+        aspect.logOutcome(joinPoint);
+
+        assertThat(messages()).singleElement().asString().contains("which is slow");
     }
 
     /**
