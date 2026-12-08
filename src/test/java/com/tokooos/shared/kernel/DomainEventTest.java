@@ -30,8 +30,8 @@ class DomainEventTest {
     void tellsTwoOccurrencesOfTheSameFactApart() {
         UUID member = UUID.randomUUID();
 
-        assertThat(new MemberRegistered(member, clock).eventId())
-                .isNotEqualTo(new MemberRegistered(member, clock).eventId());
+        assertThat(new MemberRegistered(member, clock).eventId()).isNotEqualTo(
+                new MemberRegistered(member, clock).eventId());
     }
 
     /**
@@ -47,8 +47,8 @@ class DomainEventTest {
      */
     @Test
     void takesItsMomentFromTheClockItWasGiven() {
-        assertThat(new MemberRegistered(UUID.randomUUID(), clock).occurredAt())
-                .isEqualTo(Instant.ofEpochSecond(1_700_000_000));
+        assertThat(new MemberRegistered(UUID.randomUUID(), clock).occurredAt()).isEqualTo(
+                Instant.ofEpochSecond(1_700_000_000));
     }
 
     /**
