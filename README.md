@@ -1,6 +1,6 @@
 # tokooos-backend
 
-[![Tests](https://github.com/coolbeatz71/tokooos-backend/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/coolbeatz71/tokooos-backend/actions/workflows/tests.yml)
+[![Build](https://github.com/coolbeatz71/tokooos-backend/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/coolbeatz71/tokooos-backend/actions/workflows/build.yml)
 [![Unit Tests](https://img.shields.io/codecov/c/github/coolbeatz71/tokooos-backend/main?flag=unit&label=Unit%20Tests)](https://app.codecov.io/github/coolbeatz71/tokooos-backend/flags?flags%5B0%5D=unit)
 [![Integration Tests](https://img.shields.io/codecov/c/github/coolbeatz71/tokooos-backend/main?flag=integration&label=Integration%20Tests)](https://app.codecov.io/github/coolbeatz71/tokooos-backend/flags?flags%5B0%5D=integration)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=coolbeatz71_tokooos-backend&metric=alert_status&branch=main)](https://sonarcloud.io/summary/new_code?id=coolbeatz71_tokooos-backend&branch=main)
