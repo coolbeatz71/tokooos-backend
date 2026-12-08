@@ -32,10 +32,15 @@ public abstract class Entity {
     protected Instant createdAt;
 
     /**
-     * The member who created the row, or null when the actor was not one.
+     * Who created the row: a member identifier, or an {@link AuditActor} name.
+     *
+     * <p>
+     * Text rather than an identifier, because a row created by a background job
+     * or by a visitor who has not signed in still has an author worth naming.
+     * A null here would collapse those two cases into one.
      */
-    @Column(name = "created_by", updatable = false)
-    protected UUID createdBy;
+    @Column(name = "created_by", updatable = false, length = 64)
+    protected String createdBy;
 
     /**
      * Written by the auditing listener on every change.
@@ -44,10 +49,10 @@ public abstract class Entity {
     protected Instant updatedAt;
 
     /**
-     * The member who last changed the row, or null when the actor was not one.
+     * Who last changed the row: a member identifier, or an {@link AuditActor} name.
      */
-    @Column(name = "updated_by")
-    protected UUID updatedBy;
+    @Column(name = "updated_by", length = 64)
+    protected String updatedBy;
 
     /**
      * Returns the identity of this entity.
@@ -70,9 +75,9 @@ public abstract class Entity {
     /**
      * Returns who created the row.
      *
-     * @return the creating member, or null when the actor was the system
+     * @return a member identifier, or the name of the actor that stood in for one
      */
-    public UUID createdBy() {
+    public String createdBy() {
         return createdBy;
     }
 
@@ -88,9 +93,9 @@ public abstract class Entity {
     /**
      * Returns who last changed the row.
      *
-     * @return the changing member, or null when the actor was the system
+     * @return a member identifier, or the name of the actor that stood in for one
      */
-    public UUID updatedBy() {
+    public String updatedBy() {
         return updatedBy;
     }
 
@@ -119,7 +124,7 @@ public abstract class Entity {
         if (!getClass().isInstance(other) && !other.getClass().isInstance(this)) {
             return false;
         }
-        return id != null && id.equals(that.id);
+        return id != null && id.equals(that.id());
     }
 
     /**
