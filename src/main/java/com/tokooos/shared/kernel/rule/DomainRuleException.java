@@ -13,10 +13,14 @@ import java.util.List;
  */
 public class DomainRuleException extends RuntimeException {
 
-    /** The dotted, stable identifier of the rule that refused the operation. */
+    /**
+     * The dotted, stable identifier of the rule that refused the operation.
+     */
     private final String code;
 
-    /** Positional context for the message, in the order the code documents. */
+    /**
+     * Positional context for the message, in the order the code documents.
+     */
     private final List<String> arguments;
 
     /**
