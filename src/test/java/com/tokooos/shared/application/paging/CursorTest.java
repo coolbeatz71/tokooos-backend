@@ -50,10 +50,10 @@ class CursorTest {
     }
 
     /**
-     * Confirms a cursor this server did not issue is refused.
+     * Confirms a marker that cannot be read is refused rather than guessed at.
      */
     @Test
-    void refusesAMarkerThisServerDidNotIssue() {
+    void refusesAMarkerItCannotRead() {
         assertThatThrownBy(() -> Cursor.of("not-a-cursor"))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("page marker");
