@@ -35,8 +35,8 @@ class CursorTest {
     void separatesTwoRowsThatShareASortKey() {
         Instant sameMoment = Instant.ofEpochMilli(1_700_000_000_000L);
 
-        assertThat(new Cursor(sameMoment, UUID.randomUUID()).encoded())
-                .isNotEqualTo(new Cursor(sameMoment, UUID.randomUUID()).encoded());
+        assertThat(new Cursor(sameMoment, UUID.randomUUID()).encoded()).isNotEqualTo(
+                new Cursor(sameMoment, UUID.randomUUID()).encoded());
     }
 
     /**
@@ -54,8 +54,7 @@ class CursorTest {
      */
     @Test
     void refusesAMarkerItCannotRead() {
-        assertThatThrownBy(() -> Cursor.of("not-a-cursor"))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("page marker");
+        assertThatThrownBy(() -> Cursor.of("not-a-cursor")).isInstanceOf(
+                BadRequestException.class).hasMessageContaining("page marker");
     }
 }
