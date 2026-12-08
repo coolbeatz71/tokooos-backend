@@ -74,7 +74,9 @@ class EntityTest {
      */
     private static final class Member extends Entity {
 
-        /** Changed during the test to prove it does not affect equality. */
+        /**
+         * Changed during the test to prove it does not affect equality.
+         */
         private String name;
 
         /**
