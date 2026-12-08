@@ -7,6 +7,7 @@ inheritdoc
 # Tooling and libraries
 aquasecurity
 archunit
+aspectj
 assertj
 cleanthat
 diffplug
