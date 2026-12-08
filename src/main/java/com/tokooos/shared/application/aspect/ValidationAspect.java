@@ -41,7 +41,7 @@ public class ValidationAspect {
      * @return whatever the handler returned
      * @throws Throwable whatever the handler threw
      */
-    @Around("execution(* com.tokooos.shared.application.handler.CommandHandler+.handle(..)) || execution(* com.tokooos.shared.application.handler.QueryHandler+.handle(..))")
+    @Around("com.tokooos.shared.application.aspect.HandlerPointcuts.anyHandler()")
     public Object validateBeforeHandling(ProceedingJoinPoint joinPoint) throws Throwable {
         Object[] arguments = joinPoint.getArgs();
         if (arguments.length == 1 && arguments[0] != null) {
