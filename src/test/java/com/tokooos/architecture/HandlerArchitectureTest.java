@@ -24,17 +24,21 @@ class HandlerArchitectureTest {
      * A write that is not a transaction is a write that can half happen.
      */
     @ArchTest
-    static final ArchRule everyWriteCarriesATransaction = classes().that().implement(
-            "com.tokooos.shared.application.handler.CommandHandler").should().beAnnotatedWith(
-                    Transactional.class)
+    static final ArchRule everyWriteCarriesATransaction = classes()
+            .that()
+            .implement("com.tokooos.shared.application.handler.CommandHandler")
+            .should()
+            .beAnnotatedWith(Transactional.class)
             .allowEmptyShould(true);
 
     /**
      * A read declares itself read-only, which lets the driver skip dirty checking.
      */
     @ArchTest
-    static final ArchRule everyReadDeclaresItselfReadOnly = classes().that().implement(
-            "com.tokooos.shared.application.handler.QueryHandler").should().beAnnotatedWith(
-                    Transactional.class)
+    static final ArchRule everyReadDeclaresItselfReadOnly = classes()
+            .that()
+            .implement("com.tokooos.shared.application.handler.QueryHandler")
+            .should()
+            .beAnnotatedWith(Transactional.class)
             .allowEmptyShould(true);
 }
