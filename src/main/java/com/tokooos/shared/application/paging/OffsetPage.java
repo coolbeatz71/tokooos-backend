@@ -22,11 +22,12 @@ public record OffsetPage<T>(List<T> items, int page, int size, long total) {
      *
      * @param items the rows in this page
      * @param page the zero-based index of this page
-     * @param size how many rows a full page holds
+     * @param size brought inside the server's limits, so no page divides by nothing
      * @param total how many rows match in all
      */
     public OffsetPage {
         items = List.copyOf(items);
+        size = PageSize.clamp(size);
     }
 
     /**
