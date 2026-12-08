@@ -41,6 +41,18 @@ jobs:
                   path: target/jacoco.exec
                   retention-days: 7
 
+            # The report, not the data file: Codecov reads the XML JaCoCo writes.
+            - name: Report unit coverage
+              uses: codecov/codecov-action@v5
+              with:
+                  files: target/site/jacoco/jacoco.xml
+                  flags: unit
+                  override_branch: ${{ github.head_ref || github.ref_name }}
+                  override_commit: ${{ github.event.pull_request.head.sha || github.sha }}
+                  fail_ci_if_error: true
+              env:
+                  CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
     architecture:
         name: Architecture
         runs-on: ubuntu-latest
@@ -82,3 +94,14 @@ jobs:
                   name: integration-coverage
                   path: target/jacoco-it.exec
                   retention-days: 7
+
+            - name: Report integration coverage
+              uses: codecov/codecov-action@v5
+              with:
+                  files: target/site/jacoco/jacoco.xml
+                  flags: integration
+                  override_branch: ${{ github.head_ref || github.ref_name }}
+                  override_commit: ${{ github.event.pull_request.head.sha || github.sha }}
+                  fail_ci_if_error: true
+              env:
+                  CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
