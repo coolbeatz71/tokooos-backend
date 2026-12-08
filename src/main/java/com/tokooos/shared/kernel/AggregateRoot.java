@@ -17,7 +17,9 @@ import java.util.List;
 @MappedSuperclass
 public abstract class AggregateRoot extends Entity {
 
-    /** Held in memory only, drained by the publisher after the change commits. */
+    /**
+     * Held in memory only, drained by the publisher after the change commits.
+     */
     @Transient
     private final List<DomainEvent> domainEvents = new ArrayList<>();
 
