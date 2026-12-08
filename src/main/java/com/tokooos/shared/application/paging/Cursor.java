@@ -19,7 +19,9 @@ import java.util.UUID;
  */
 public record Cursor(Instant sortedAt, UUID id) {
 
-    /** Separates the two halves inside the encoded form. */
+    /**
+     * Separates the two halves inside the encoded form.
+     */
     private static final String SEPARATOR = "|";
 
     /**
@@ -38,6 +40,11 @@ public record Cursor(Instant sortedAt, UUID id) {
 
     /**
      * Reads a cursor the client sent back.
+     *
+     * <p>
+     * The marker is opaque, not authenticated. A forged one can only move a
+     * reader to another position in a list they already see, so it is refused
+     * for being unreadable rather than for being unauthentic.
      *
      * @param encoded the value handed out by a previous page
      * @return the decoded cursor
