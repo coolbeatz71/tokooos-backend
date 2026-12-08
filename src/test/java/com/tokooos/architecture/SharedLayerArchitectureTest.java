@@ -31,13 +31,16 @@ class SharedLayerArchitectureTest {
             "..loyalty..",
             "..challenge..",
             "..media..",
-            "..notification.."
-    };
+            "..notification.."};
 
     /**
      * Shared code may be used by any module and may therefore know none of them.
      */
     @ArchTest
-    static final ArchRule sharedNamesNoModule = noClasses().that().resideInAPackage(
-            "..shared..").should().dependOnClassesThat().resideInAnyPackage(MODULES);
+    static final ArchRule sharedNamesNoModule = noClasses()
+            .that()
+            .resideInAPackage("..shared..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(MODULES);
 }
