@@ -9,6 +9,7 @@ aquasecurity
 archunit
 aspectj
 assertj
+carryforward
 cleanthat
 diffplug
 marocchino
@@ -24,6 +25,7 @@ projectlombok
 springframework
 temurin
 tngtech
+zaxxer
 Typesense
 unnecessaryimport
 webmvc
