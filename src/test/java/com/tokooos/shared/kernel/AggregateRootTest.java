@@ -52,8 +52,8 @@ class AggregateRootTest {
     void refusesToLetAnyoneElseAddAnEvent() {
         Article article = new Article();
 
-        assertThatThrownBy(() -> article.domainEvents().add(new Published()))
-                .isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> article.domainEvents().add(new Published())).isInstanceOf(
+                UnsupportedOperationException.class);
     }
 
     /**
