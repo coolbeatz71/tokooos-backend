@@ -27,23 +27,44 @@ public class LoggingAspect {
     public static final int ORDER = 20;
 
     /**
+     * Past this, a handler is slow enough that somebody should look at it.
+     */
+    private static final long SLOW_MILLIS = 3_000;
+
+    /**
      * Times the handler and records its outcome.
      *
      * @param joinPoint the handler call being intercepted
      * @return whatever the handler returned
      * @throws Throwable whatever the handler threw
      */
-    @Around("execution(* com.tokooos.shared.application.handler.CommandHandler+.handle(..)) || execution(* com.tokooos.shared.application.handler.QueryHandler+.handle(..))")
+    @Around("com.tokooos.shared.application.aspect.HandlerPointcuts.anyHandler()")
     public Object logOutcome(ProceedingJoinPoint joinPoint) throws Throwable {
-        String handler = joinPoint.getSignature().getDeclaringType().getSimpleName();
+        String handler = joinPoint
+                .getSignature()
+                .getDeclaringType()
+                .getSimpleName();
+
         long startedAt = System.nanoTime();
+
         try {
             Object result = joinPoint.proceed();
-            log.info("{} succeeded in {}ms", handler, elapsedMillis(startedAt));
+            long elapsed = elapsedMillis(startedAt);
+
+            if (elapsed > SLOW_MILLIS) {
+                log.warn("{} succeeded in {}ms, which is slow", handler, elapsed);
+            } else {
+                log.info("{} succeeded in {}ms", handler, elapsed);
+            }
+
             return result;
         } catch (Throwable failure) {
-            log.warn("{} failed with {} in {}ms", handler, failure.getClass().getSimpleName(),
+            log.warn(
+                    "{} failed with {} in {}ms",
+                    handler,
+                    failure.getClass().getSimpleName(),
                     elapsedMillis(startedAt));
+
             throw failure;
         }
     }
