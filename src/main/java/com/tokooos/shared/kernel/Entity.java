@@ -1,0 +1,123 @@
+package com.tokooos.shared.kernel;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
+import java.time.Instant;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * The base every persisted type extends.
+ *
+ * <p>
+ * Identity is the identifier and nothing else, so equality is defined on it by
+ * hand. Generated equality over every field loads lazy relations and changes
+ * across a flush, which breaks set membership inside a transaction.
+ */
+@MappedSuperclass
+public abstract class Entity {
+
+    /** Assigned by the application, never by a database sequence. */
+    @Id
+    @Column(nullable = false, updatable = false)
+    protected UUID id;
+
+    /** Written by the auditing listener. Application code never assigns it. */
+    @Column(name = "created_at", nullable = false, updatable = false)
+    protected Instant createdAt;
+
+    /** The member who created the row, or null when the actor was not one. */
+    @Column(name = "created_by", updatable = false)
+    protected UUID createdBy;
+
+    /** Written by the auditing listener on every change. */
+    @Column(name = "updated_at", nullable = false)
+    protected Instant updatedAt;
+
+    /** The member who last changed the row, or null when the actor was not one. */
+    @Column(name = "updated_by")
+    protected UUID updatedBy;
+
+    /**
+     * Returns the identity of this entity.
+     *
+     * @return the identifier, assigned once at construction
+     */
+    public UUID id() {
+        return id;
+    }
+
+    /**
+     * Returns when the row was created.
+     *
+     * @return the creation instant
+     */
+    public Instant createdAt() {
+        return createdAt;
+    }
+
+    /**
+     * Returns who created the row.
+     *
+     * @return the creating member, or null when the actor was the system
+     */
+    public UUID createdBy() {
+        return createdBy;
+    }
+
+    /**
+     * Returns when the row last changed.
+     *
+     * @return the last change instant
+     */
+    public Instant updatedAt() {
+        return updatedAt;
+    }
+
+    /**
+     * Returns who last changed the row.
+     *
+     * @return the changing member, or null when the actor was the system
+     */
+    public UUID updatedBy() {
+        return updatedBy;
+    }
+
+    /**
+     * Compares on identity alone, never on field values.
+     *
+     * <p>
+     * Two entities of the same type are the same entity when they carry the same
+     * identifier. An entity without one equals only itself, so an unsaved object
+     * never collides with another.
+     *
+     * @param other the object to compare against
+     * @return true when both are the same type and carry the same identifier
+     */
+    @Override
+    public final boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Entity that) || !getClass().equals(other.getClass())) {
+            return false;
+        }
+        return id != null && id.equals(that.id);
+    }
+
+    /**
+     * Hashes on the type rather than the identifier.
+     *
+     * <p>
+     * The identifier is assigned at construction but a subclass may leave it null
+     * until persistence, and a hash that changes while the object sits in a set
+     * loses it. A constant per type is correct, if unselective.
+     *
+     * @return a hash stable for the life of the object
+     */
+    @Override
+    public final int hashCode() {
+        return Objects.hash(getClass());
+    }
+}
