@@ -178,6 +178,11 @@ Both suites record to their own data file and `verify` merges them into one
 report. Never gate on a single suite: a method reached only through a real
 request reads as untested and invents a breach.
 
+`./scripts/coverage-comment.py` builds the coverage comment a pull request
+carries, reading both suites' JaCoCo reports and listing what each one alone
+leaves uncovered. Codecov's own comment is off, because a merged view cannot
+show that difference.
+
 `./scripts/ci-findings.sh` reads back what CodeQL, Sonar and Trivy found in
 the last CI run, because neither CodeQL nor Sonar can run locally. The
 reviewer agents and `/review` run all of this before reporting, so a review
