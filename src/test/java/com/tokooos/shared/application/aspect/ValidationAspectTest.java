@@ -55,8 +55,8 @@ class ValidationAspectTest {
     void stopsABrokenCommandBeforeTheHandlerRuns() throws Throwable {
         ProceedingJoinPoint joinPoint = joinPointFor(new Register("  "));
 
-        assertThatThrownBy(() -> aspect.validateBeforeHandling(joinPoint))
-                .isInstanceOf(ConstraintViolationException.class);
+        assertThatThrownBy(() -> aspect.validateBeforeHandling(joinPoint)).isInstanceOf(
+                ConstraintViolationException.class);
 
         verify(joinPoint, never()).proceed();
     }
