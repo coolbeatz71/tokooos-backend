@@ -17,10 +17,14 @@ import org.junit.jupiter.api.Test;
  */
 class SpecificationTest {
 
-    /** A rule that accepts everything. */
+    /**
+     * A rule that accepts everything.
+     */
     private static final Specification<String> ANY = of(true);
 
-    /** A rule that accepts nothing. */
+    /**
+     * A rule that accepts nothing.
+     */
     private static final Specification<String> NONE = of(false);
 
     /**
