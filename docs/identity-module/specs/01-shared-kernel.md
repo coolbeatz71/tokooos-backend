@@ -47,9 +47,9 @@ The base every persisted type extends.
 public abstract class Entity {
     protected UUID id;
     protected Instant createdAt;
-    protected UUID createdBy;
+    protected String createdBy;
     protected Instant updatedAt;
-    protected UUID updatedBy;
+    protected String updatedBy;
 }
 ```
 
@@ -57,7 +57,7 @@ public abstract class Entity {
 | --- | --- |
 | `id` | A UUID assigned by the application, never by a database sequence. A guessable identifier in a public API is an enumeration path |
 | `createdAt`, `updatedAt` | Written by the auditing listener in spec 03. Application code never assigns them |
-| `createdBy`, `updatedBy` | Nullable. Null means the actor was the system |
+| `createdBy`, `updatedBy` | Text, not an identifier: a member id, or an `AuditActor` name |
 
 Rules:
 
@@ -219,6 +219,12 @@ Two values, not one, because they answer different questions during an
 incident: `SYSTEM` says no human was involved, `ANONYMOUS` says a human was
 but had not identified themselves yet. Collapsing them loses the
 distinction exactly where it matters.
+
+**This is why the two audit columns hold text rather than an identifier.** A
+row written by a background job still has an author worth naming, and a null
+would collapse both cases into one at the moment somebody is working out
+what happened. The reference design reached the same conclusion for the same
+reason.
 
 ## What is deliberately not here
 
