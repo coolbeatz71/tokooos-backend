@@ -24,10 +24,14 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ValidationAspect {
 
-    /** Lowest of the aspects, so validation happens before anything else. */
+    /**
+     * Lowest of the aspects, so validation happens before anything else.
+     */
     public static final int ORDER = 10;
 
-    /** Checks the command or query against the constraints it declares. */
+    /**
+     * Checks the command or query against the constraints it declares.
+     */
     private final Validator validator;
 
     /**
@@ -37,7 +41,7 @@ public class ValidationAspect {
      * @return whatever the handler returned
      * @throws Throwable whatever the handler threw
      */
-    @Around("execution(* com.tokooos..*Handler.handle(..))")
+    @Around("execution(* com.tokooos.shared.application.handler.CommandHandler+.handle(..)) || execution(* com.tokooos.shared.application.handler.QueryHandler+.handle(..))")
     public Object validateBeforeHandling(ProceedingJoinPoint joinPoint) throws Throwable {
         Object[] arguments = joinPoint.getArgs();
         if (arguments.length == 1 && arguments[0] != null) {
