@@ -22,35 +22,27 @@ class LayerDependencyArchitectureTest {
      * The kernel is the innermost tier and answers to nothing.
      */
     @ArchTest
-    static final ArchRule kernelDependsOnNothingOfOurs = noClasses()
-            .that()
-            .resideInAPackage("..shared.kernel..")
-            .should()
-            .dependOnClassesThat()
-            .resideInAnyPackage("..shared.domain..", "..shared.application..", "..shared.infrastructure..",
+    static final ArchRule kernelDependsOnNothingOfOurs = noClasses().that().resideInAPackage(
+            "..shared.kernel..").should().dependOnClassesThat().resideInAnyPackage("..shared.domain..",
+                    "..shared.application..",
+                    "..shared.infrastructure..",
                     "..shared.presentation..");
 
     /**
      * Finding things is an application concern, so the kernel never learns about it.
      */
     @ArchTest
-    static final ArchRule domainKnowsOnlyTheKernel = noClasses()
-            .that()
-            .resideInAPackage("..shared.domain..")
-            .should()
-            .dependOnClassesThat()
-            .resideInAnyPackage("..shared.application..", "..shared.infrastructure..", "..shared.presentation..");
+    static final ArchRule domainKnowsOnlyTheKernel = noClasses().that().resideInAPackage(
+            "..shared.domain..").should().dependOnClassesThat().resideInAnyPackage("..shared.application..",
+                    "..shared.infrastructure..",
+                    "..shared.presentation..");
 
     /**
      * The application layer may name a port, never the library behind one.
      */
     @ArchTest
-    static final ArchRule applicationKnowsNoProvider = noClasses()
-            .that()
-            .resideInAPackage("..shared.application..")
-            .should()
-            .dependOnClassesThat()
-            .resideInAnyPackage(
+    static final ArchRule applicationKnowsNoProvider = noClasses().that().resideInAPackage(
+            "..shared.application..").should().dependOnClassesThat().resideInAnyPackage(
                     "..shared.infrastructure..",
                     "..shared.presentation..",
                     "org.springframework.data..",
@@ -62,23 +54,15 @@ class LayerDependencyArchitectureTest {
      * Mapping annotations are allowed inward; the framework itself is not.
      */
     @ArchTest
-    static final ArchRule theInnerTiersAreFreeOfSpring = noClasses()
-            .that()
-            .resideInAnyPackage("..shared.kernel..", "..shared.domain..")
-            .should()
-            .dependOnClassesThat()
-            .resideInAnyPackage("org.springframework..");
+    static final ArchRule theInnerTiersAreFreeOfSpring = noClasses().that().resideInAnyPackage("..shared.kernel..",
+            "..shared.domain..").should().dependOnClassesThat().resideInAnyPackage("org.springframework..");
 
     /**
      * A provider is a choice the inner tiers are not allowed to depend on.
      */
     @ArchTest
-    static final ArchRule theInnerTiersNameNoProvider = noClasses()
-            .that()
-            .resideInAnyPackage("..shared.kernel..", "..shared.domain..")
-            .should()
-            .dependOnClassesThat()
-            .resideInAnyPackage(
+    static final ArchRule theInnerTiersNameNoProvider = noClasses().that().resideInAnyPackage("..shared.kernel..",
+            "..shared.domain..").should().dependOnClassesThat().resideInAnyPackage(
                     "org.hibernate..",
                     "org.postgresql..",
                     "org.testcontainers..",
@@ -94,12 +78,10 @@ class LayerDependencyArchitectureTest {
      * written now rather than remembered later.
      */
     @ArchTest
-    static final ArchRule nothingReachesIntoModuleInfrastructure = noClasses()
-            .that()
-            .resideInAnyPackage("..shared..", "..internal.domain..", "..internal.application..")
-            .should()
-            .dependOnClassesThat()
-            .resideInAPackage("..internal.infrastructure..")
+    static final ArchRule nothingReachesIntoModuleInfrastructure = noClasses().that().resideInAnyPackage("..shared..",
+            "..internal.domain..",
+            "..internal.application..").should().dependOnClassesThat().resideInAPackage(
+                    "..internal.infrastructure..")
             .allowEmptyShould(true);
 
     /**
@@ -111,11 +93,9 @@ class LayerDependencyArchitectureTest {
      * of writing it now rather than remembering to write it later.
      */
     @ArchTest
-    static final ArchRule moduleDomainsDoNotSeeRepositories = noClasses()
-            .that()
-            .resideInAPackage("..internal.domain..")
-            .should()
-            .dependOnClassesThat()
-            .resideInAnyPackage("..shared.domain..", "..internal.infrastructure..", "org.springframework..")
+    static final ArchRule moduleDomainsDoNotSeeRepositories = noClasses().that().resideInAPackage(
+            "..internal.domain..").should().dependOnClassesThat().resideInAnyPackage("..shared.domain..",
+                    "..internal.infrastructure..",
+                    "org.springframework..")
             .allowEmptyShould(true);
 }
