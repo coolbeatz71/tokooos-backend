@@ -236,11 +236,11 @@ distinction exactly where it matters.
 - [ ] Architecture test: nothing under `shared.kernel` or `shared.domain`
       imports `org.springframework`, a provider package, or
       `..infrastructure..`.
-- [ ] Architecture test: `shared.kernel` imports nothing from
+- [x] Architecture test: `shared.kernel` imports nothing from
       `shared.domain`. The arrow points one way only.
-- [ ] Architecture test: no module's `domain` package imports
+- [x] Architecture test: no module's `domain` package imports
       `shared.domain`. Finding things is an application concern.
-- [ ] Architecture test: nothing under `com.tokooos.shared` names a module.
+- [x] Architecture test: nothing under `com.tokooos.shared` names a module.
 
 ## Definition of done
 
@@ -250,13 +250,13 @@ ticked from reading rather than running is the failure this section exists
 to prevent.
 
 - [ ] Every acceptance item above passes
-- [ ] `./mvnw verify` green: both suites, nothing skipped
-- [ ] Architecture gate green, and a deliberate violation still fails it
+- [x] `./mvnw verify` green: both suites, nothing skipped
+- [x] Architecture gate green, and a deliberate violation still fails it
 - [ ] `./scripts/precheck.sh --all` green: format, CRAP, dependencies
-- [ ] CRAP: no method over threshold in the files this spec touched
+- [x] CRAP: no method over threshold in the files this spec touched
 - [ ] SonarQube: quality gate passed on new code
 - [ ] CodeQL: no new alert on the branch
 - [ ] `code-reviewer` findings resolved, or recorded here with the reason
 - [ ] The matching line in [00-index.md](00-index.md) ticked
 
-**Verdict:** _not started_
+**Verdict:** partial — suites and the architecture gate proven, no event-identity test and no analyser data
