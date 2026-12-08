@@ -78,6 +78,11 @@ Rules:
 - **Nothing above the domain invents a rule failure.** A handler throwing
   `DomainRuleException` is a rule written in the wrong layer; it belongs on
   the aggregate.
+- **A failure's message is written by its constructor, not at the call
+  site.** `NotFoundException` takes the subject and the key and words the
+  message itself, so the same miss reads the same way everywhere. A message
+  composed by each caller drifts, and the drift is invisible until a client
+  matches on it.
 
 ## Paging
 
@@ -112,12 +117,25 @@ request.
 public interface CurrentActor {
     Optional<UUID> memberId();
     Set<String> roles();
+    Set<String> permissions();
+    boolean hasPermission(String permission);
     boolean isAuthenticated();
+    boolean hasRequestContext();
 }
 ```
 
 An empty `memberId` is a normal case, not an error: anonymous visitors can
 read. A handler never touches the request, and no handler parses a token.
+
+Two of these are easy to get wrong:
+
+| Member | Why it exists |
+| --- | --- |
+| `hasPermission` | Authorisation asks about a capability, never a role name. A role is a bundle that gets renamed and split; a permission is what the code needs |
+| `hasRequestContext` | False inside a scheduled job, a startup runner or a migration. Without it an unauthenticated visitor and a background job are indistinguishable, because neither has a member, and the auditing listener cannot tell `ANONYMOUS` from `SYSTEM` |
+
+The edge implements `hasRequestContext` from the framework's request holder,
+which carries nothing outside a request.
 
 ## Clock
 
