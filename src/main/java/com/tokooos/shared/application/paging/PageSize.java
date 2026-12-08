@@ -10,10 +10,14 @@ package com.tokooos.shared.application.paging;
  */
 public final class PageSize {
 
-    /** Used when a caller asks for a page without saying how big. */
+    /**
+     * Used when a caller asks for a page without saying how big.
+     */
     public static final int DEFAULT = 20;
 
-    /** The most any caller may have, however they ask. */
+    /**
+     * The most any caller may have, however they ask.
+     */
     public static final int MAXIMUM = 100;
 
     /**
