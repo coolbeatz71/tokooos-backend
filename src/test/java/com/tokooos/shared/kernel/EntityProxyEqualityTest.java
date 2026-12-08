@@ -23,7 +23,10 @@ class EntityProxyEqualityTest {
     void treatsAStandInForAnEntityAsThatEntity() {
         UUID id = UUID.randomUUID();
 
-        assertThat(new Member(id)).isEqualTo(new LazilyLoadedMember(id));
+        Entity member = new Member(id);
+        Entity standIn = new LazilyLoadedMember(id);
+
+        assertThat(member).isEqualTo(standIn);
     }
 
     /**
@@ -33,7 +36,10 @@ class EntityProxyEqualityTest {
     void holdsWhicheverSideIsTheStandIn() {
         UUID id = UUID.randomUUID();
 
-        assertThat(new LazilyLoadedMember(id)).isEqualTo(new Member(id));
+        Entity standIn = new LazilyLoadedMember(id);
+        Entity member = new Member(id);
+
+        assertThat(standIn).isEqualTo(member);
     }
 
     /**
@@ -43,7 +49,10 @@ class EntityProxyEqualityTest {
     void stillSeparatesTwoUnrelatedTypes() {
         UUID id = UUID.randomUUID();
 
-        assertThat(new Member(id)).isNotEqualTo(new Session(id));
+        Entity member = new Member(id);
+        Entity session = new Session(id);
+
+        assertThat(member).isNotEqualTo(session);
     }
 
     /**
