@@ -40,10 +40,7 @@ public class LoggingAspect {
      */
     @Around("com.tokooos.shared.application.aspect.HandlerPointcuts.anyHandler()")
     public Object logOutcome(ProceedingJoinPoint joinPoint) throws Throwable {
-        String handler = joinPoint
-                .getSignature()
-                .getDeclaringType()
-                .getSimpleName();
+        String handler = joinPoint.getSignature().getDeclaringType().getSimpleName();
 
         long startedAt = System.nanoTime();
 
@@ -59,11 +56,9 @@ public class LoggingAspect {
 
             return result;
         } catch (Throwable failure) {
-            log.warn(
-                    "{} failed with {} in {}ms",
-                    handler,
-                    failure.getClass().getSimpleName(),
-                    elapsedMillis(startedAt));
+            String failureName = failure.getClass().getSimpleName();
+
+            log.warn("{} failed with {} in {}ms", handler, failureName, elapsedMillis(startedAt));
 
             throw failure;
         }
