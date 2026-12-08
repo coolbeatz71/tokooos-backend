@@ -12,10 +12,14 @@ import java.util.UUID;
  */
 public class AggregateNotFoundException extends RuntimeException {
 
-    /** The simple name of the aggregate type that was not found. */
+    /**
+     * The simple name of the aggregate type that was not found.
+     */
     private final String aggregate;
 
-    /** The identity that matched nothing. */
+    /**
+     * The identity that matched nothing.
+     */
     private final UUID id;
 
     /**
