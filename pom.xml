@@ -188,6 +188,17 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
+
+                <!-- Declaration only: the entry point Spring calls, and pointcut
+                     bodies AspectJ reads but never runs. Neither can be reached
+                     by a test, so counting them invents a permanent gap. -->
+                <configuration>
+                    <excludes>
+                        <exclude>com/tokooos/ApiApplication.class</exclude>
+                        <exclude>com/tokooos/shared/application/aspect/HandlerPointcuts.class</exclude>
+                    </excludes>
+                </configuration>
+
                 <executions>
                     <execution>
                         <id>unit-agent</id>
