@@ -32,13 +32,28 @@ class SpecificationTest {
     private static final Specification<String> NONE = of(false);
 
     /**
+     * A rule that refuses to answer, standing in for one that is costly or unsafe to ask.
+     */
+    private static final Specification<String> UNANSWERABLE = new Specification<>() {
+
+        @Override
+        public Predicate toPredicate(Root<String> root, CriteriaQuery<?> query, CriteriaBuilder builder) {
+            throw new UnsupportedOperationException("Never reached.");
+        }
+
+        @Override
+        public boolean isSatisfiedBy(String candidate) {
+            throw new AssertionError("The other side already decided this.");
+        }
+    };
+
+    /**
      * Confirms both rules must hold.
      */
     @Test
     void requiresBothSidesOfAnAnd() {
         assertThat(ANY.and(ANY).isSatisfiedBy("x")).isTrue();
         assertThat(ANY.and(NONE).isSatisfiedBy("x")).isFalse();
-        assertThat(NONE.and(ANY).isSatisfiedBy("x")).isFalse();
     }
 
     /**
@@ -46,9 +61,29 @@ class SpecificationTest {
      */
     @Test
     void acceptsEitherSideOfAnOr() {
-        assertThat(ANY.or(NONE).isSatisfiedBy("x")).isTrue();
         assertThat(NONE.or(ANY).isSatisfiedBy("x")).isTrue();
         assertThat(NONE.or(NONE).isSatisfiedBy("x")).isFalse();
+    }
+
+    /**
+     * Confirms a failed left side of an and is never asked about the right.
+     *
+     * <p>
+     * A rule can be expensive or can refuse to answer about a candidate the
+     * left side already excluded, so combining with a bitwise and, or
+     * evaluating both sides up front, is a defect this catches.
+     */
+    @Test
+    void stopsAtTheFirstRefusalOfAnAnd() {
+        assertThat(NONE.and(UNANSWERABLE).isSatisfiedBy("x")).isFalse();
+    }
+
+    /**
+     * Confirms a satisfied left side of an or is never asked about the right.
+     */
+    @Test
+    void stopsAtTheFirstAcceptanceOfAnOr() {
+        assertThat(ANY.or(UNANSWERABLE).isSatisfiedBy("x")).isTrue();
     }
 
     /**
