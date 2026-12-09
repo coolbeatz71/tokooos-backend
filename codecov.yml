@@ -32,6 +32,7 @@ ignore:
     - '**/db/migration/**'
     - '**/generated-sources/**'
     - '**/ApiApplication.java'
+    - '**/HandlerPointcuts.java'
 
 flag_management:
     default_rules:
