@@ -1,21 +1,20 @@
-#!/usr/bin/env python3
-"""Decide whether a CRAP report blocks this change.
+#!/usr/bin/env bash
+# Decide whether a CRAP report blocks this change.
+#
+# The crap-java plugin computes the metric and fails on any breach anywhere.
+# That is the wrong policy for a change-based gate: debt that predates the
+# branch would block whoever happens to touch the file next. This reads the
+# plugin's JSON and blocks only on a breach in a file the change touches.
+#
+# Usage: crap-gate.sh REPORT [--changed FILE] [--all] [--quiet]
+#
+# --changed takes a file holding one source path per line, as produced by
+# `git diff --name-only`. Its absence and its emptiness mean different things:
+# a missing file means the diff could not be computed, so nothing is attributed
+# to this change; an empty file is a real answer, meaning no Java changed.
+set -uo pipefail
 
-The crap-java plugin computes the metric and fails on any breach anywhere.
-That is the wrong policy for a change-based gate: debt that predates the
-branch would block whoever happens to touch the file next. This reads the
-plugin's JSON and blocks only on a breach in a file the change touches.
-
-Usage:
-    crap-gate.py REPORT [--changed FILE] [--all] [--quiet]
-
---changed takes a file holding one source path per line, as produced by
-`git diff --name-only`. Its absence and its emptiness mean different things
-and are treated differently: a missing file means the diff could not be
-computed, so nothing is attributed to this change; an empty file is a real
-answer, meaning no Java changed.
-"""
-
+python3 - "$@" <<'PY'
 from __future__ import annotations
 
 import argparse
@@ -33,7 +32,7 @@ def load(path):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(prog="crap-gate.sh")
     parser.add_argument("report")
     parser.add_argument("--changed")
     parser.add_argument("--all", action="store_true")
@@ -82,3 +81,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+PY
