@@ -55,6 +55,48 @@ class PersistenceArchitectureTest {
     };
 
     /**
+     * Refuses an entity that decides equality for itself.
+     */
+    private static final ArchCondition<JavaClass> LEAVE_EQUALITY_ALONE = new ArchCondition<>(
+            "leave equality to the base they inherit it from") {
+
+        @Override
+        public void check(JavaClass entity, ConditionEvents events) {
+            entity
+                    .getMethods()
+                    .stream()
+                    .filter(method -> "equals".equals(method.getName()) || "hashCode".equals(method.getName()))
+                    .forEach(method -> events
+                            .add(SimpleConditionEvent
+                                    .violated(entity,
+                                            entity.getName() + " declares " + method.getName() + " of its own")));
+        }
+    };
+
+    /**
+     * Equality is decided once, by the base, and not again by anything below it.
+     *
+     * <p>
+     * The base compares on identity and hashes the same for every entity so a
+     * lazily loaded stand-in behaves like the thing it stands for. A subclass
+     * that decides either for itself loses that, and the failure appears as an
+     * object going missing from a collection rather than as an error.
+     *
+     * <p>
+     * This rule is what the {@code final} keyword used to do. It was removed
+     * because the persistence provider needs to be able to subclass an entity,
+     * and a rule that fails the build says the same thing without fighting it.
+     */
+    @ArchTest
+    static final ArchRule nothingDecidesEqualityForItself = classes()
+            .that()
+            .areAssignableTo(Entity.class)
+            .and()
+            .doNotHaveFullyQualifiedName(Entity.class.getName())
+            .should(LEAVE_EQUALITY_ALONE)
+            .allowEmptyShould(true);
+
+    /**
      * An entity without a schema falls to the default the event registry needs.
      *
      * <p>
