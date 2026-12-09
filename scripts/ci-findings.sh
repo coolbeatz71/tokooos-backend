@@ -90,7 +90,7 @@ fi
 echo
 echo "== CRAP"
 if [ -f target/crap/crap-report.json ]; then
-    python3 scripts/crap-gate.py target/crap/crap-report.json --all || true
+    bash scripts/crap-gate.sh target/crap/crap-report.json --all || true
 else
     echo "No local CRAP report. Run ./mvnw verify, then ./scripts/precheck.sh."
 fi
