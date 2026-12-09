@@ -35,7 +35,7 @@ FAILED=0
 
 REPORT="target/crap/crap-report.json"
 
-# The plugin fails on any breach anywhere, so crap-gate.py decides what blocks.
+# The plugin fails on any breach anywhere, so crap-gate.sh decides what blocks.
 compute_crap() {
     if [ ! -f target/site/jacoco/jacoco.xml ]; then
         printf '%s\n' "${YELLOW}crap   skipped: no JaCoCo report. Run ./mvnw verify first.${NC}"
@@ -55,7 +55,7 @@ compute_crap() {
 if [ -n "$SINGLE_FILE" ]; then
     compute_crap || exit 0
     printf '%s\n' "$SINGLE_FILE" > /tmp/precheck-single.txt
-    python3 scripts/crap-gate.py "$REPORT" --changed /tmp/precheck-single.txt --quiet || exit 1
+    bash scripts/crap-gate.sh "$REPORT" --changed /tmp/precheck-single.txt --quiet || exit 1
     exit 0
 fi
 
@@ -87,9 +87,9 @@ if compute_crap; then
         printf '%s\n' "$entry" >> /tmp/precheck-changed.txt
     done
     if [ "$MODE" = "all" ]; then
-        python3 scripts/crap-gate.py "$REPORT" --all && printf '%s\n' "${GREEN}crap   passed${NC}" || FAILED=1
+        bash scripts/crap-gate.sh "$REPORT" --all && printf '%s\n' "${GREEN}crap   passed${NC}" || FAILED=1
     else
-        python3 scripts/crap-gate.py "$REPORT" --changed /tmp/precheck-changed.txt \
+        bash scripts/crap-gate.sh "$REPORT" --changed /tmp/precheck-changed.txt \
             && printf '%s\n' "${GREEN}crap   passed${NC}" || FAILED=1
     fi
 fi
