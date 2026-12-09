@@ -40,6 +40,35 @@ Method:
    usually the real defect.
 4. Only then describe the test to add.
 
+## The second question: does each test prove anything
+
+For every test in the change, answer in one sentence what edit to
+`src/main` would make it fail. A test whose only answer is "deleting the
+line it calls" is theatre: it reports a class as covered while pinning
+nothing, so the next reader trusts behaviour that is not held.
+
+Report any of these as a finding, by name, with the deletion or the
+replacement:
+
+- A message or getter asserted against the value its own constructor was
+  just handed, on a type with no logic
+- `isInstanceOf(RuntimeException.class)`, or anything else the compiler
+  already enforces
+- A JDK or framework behaviour asserted: `Enum.valueOf`, `values()`,
+  record accessors, a Spring annotation being present
+- A limit, length or threshold repeated as a literal rather than read from
+  the code it is meant to guard
+- `containsExactly` over a set whose order nothing depends on
+
+**A test written because a coverage report showed a gap is the thing this
+section exists to catch.** Ask why the test was added. If the honest answer
+is the number, say so, and say what the class actually needs: a contract
+test over the family, an integration test once it is wired, or nothing at
+all because it has no behaviour.
+
+`.claude/rules/testing.md` holds the three ways to turn a weak test into a
+real one. Quote the one that applies rather than describing it.
+
 Also check the suite for tests in the wrong place:
 
 - A handler, validator, entity, or specification constructed directly
