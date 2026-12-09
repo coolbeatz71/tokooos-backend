@@ -1,9 +1,7 @@
 package com.tokooos;
 
-import com.tokooos.testsupport.DatabaseContainer;
+import com.tokooos.testsupport.BaseIntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 
 /**
  * Boots the whole application against a real database.
@@ -13,9 +11,7 @@ import org.springframework.context.annotation.Import;
  * succeeded, which is enough to prove the wiring, the configuration and the
  * migrations agree with each other.
  */
-@SpringBootTest
-@Import(DatabaseContainer.class)
-class ApplicationStartupIT {
+class ApplicationStartupIT extends BaseIntegrationTest {
 
     /**
      * Starts the context and fails on anything that stops it.
