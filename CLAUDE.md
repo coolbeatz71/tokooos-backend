@@ -70,7 +70,10 @@ content/internal/application/article/admin/publisharticle/
 8. Nothing is created by `ddl-auto`. Flyway owns the schema, forward only.
 9. Four spaces, never tabs, in every file a person edits, whatever the
    language. `./mvnw spotless:apply` does it for Java.
-10. Every type, method, field and constant carries a Javadoc block saying
+10. A test states what edit to `src/main` would make it fail. One that
+    only fails if its own call is deleted is not written, whatever a
+    coverage report says.
+11. Every type, method, field and constant carries a Javadoc block saying
     what it is or does, in two or three lines. It describes the code and
     addresses nobody: no "we", no "you", no history, no AI. Inline
     comments are rare, one line, and state a rule the code cannot.
