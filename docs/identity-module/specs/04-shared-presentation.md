@@ -172,6 +172,10 @@ grew to depend on their absence:
       password return byte-identical errors.
 - [ ] Contract test: `DateTime` serialises as ISO 8601 with offset.
 - [ ] Integration test: a query past the depth limit is rejected.
+- [ ] Integration test: a duplicate value surfaces as `CONFLICT` naming the
+      constraint, not as a driver exception. The recognition is spec 03's;
+      the mapping is this tier's, because the violation is raised at flush,
+      after the handler has returned.
 
 ## Definition of done
 
