@@ -157,7 +157,7 @@ Three analysers, each answering a different question.
 | **Trivy** | Is a dependency or the image vulnerable | High and critical with a published fix |
 
 CRAP is `complexity^2 * (1 - coverage)^3 + complexity`, computed by the
-`crap-java` Maven plugin and gated by `scripts/crap-gate.py`. The split is
+`crap-java` Maven plugin and gated by `scripts/crap-gate.sh`. The split is
 deliberate: the plugin fails on any breach anywhere, which would block
 whoever next touches a file that was already bad, so the gate decides what
 actually stops a change.
@@ -178,7 +178,7 @@ Both suites record to their own data file and `verify` merges them into one
 report. Never gate on a single suite: a method reached only through a real
 request reads as untested and invents a breach.
 
-`./scripts/coverage-comment.py` builds the coverage comment a pull request
+`./scripts/coverage-comment.sh` builds the coverage comment a pull request
 carries, reading both suites' JaCoCo reports and listing what each one alone
 leaves uncovered. Codecov's own comment is off, because a merged view cannot
 show that difference.
