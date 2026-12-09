@@ -100,6 +100,34 @@ public abstract class Entity {
     }
 
     /**
+     * Records who created this row and when.
+     *
+     * <p>
+     * Called by the auditing listener on the way to the database and by
+     * nothing else. An architecture test holds every other package to that,
+     * because a caller that stamps its own row writes a history nobody can
+     * trust afterwards.
+     *
+     * @param at when the row was created
+     * @param by the member identifier, or the name of the actor standing in
+     */
+    public void recordCreation(Instant at, String by) {
+        this.createdAt = at;
+        this.createdBy = by;
+    }
+
+    /**
+     * Records who last changed this row and when.
+     *
+     * @param at when the row changed
+     * @param by the member identifier, or the name of the actor standing in
+     */
+    public void recordChange(Instant at, String by) {
+        this.updatedAt = at;
+        this.updatedBy = by;
+    }
+
+    /**
      * Compares on identity alone, never on field values.
      *
      * <p>
