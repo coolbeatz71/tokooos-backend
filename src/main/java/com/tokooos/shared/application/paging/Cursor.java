@@ -29,12 +29,15 @@ public record Cursor(Instant sortedAt, UUID id) {
      *
      * <p>
      * Opaque on purpose: a client that decodes it depends on a shape that will
-     * change the first time a list is sorted differently.
+     * change the first time a list is sorted differently. The moment is
+     * written whole rather than as milliseconds, because the column it is
+     * compared against keeps microseconds and a truncated marker hides every
+     * row inside the moment it was truncated to.
      *
      * @return the encoded cursor
      */
     public String encoded() {
-        String raw = sortedAt.toEpochMilli() + SEPARATOR + id;
+        String raw = sortedAt + SEPARATOR + id;
         return Base64.getUrlEncoder().withoutPadding().encodeToString(raw.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -53,9 +56,7 @@ public record Cursor(Instant sortedAt, UUID id) {
         try {
             String raw = new String(Base64.getUrlDecoder().decode(encoded), StandardCharsets.UTF_8);
             int split = raw.indexOf(SEPARATOR);
-            return new Cursor(
-                    Instant.ofEpochMilli(Long.parseLong(raw.substring(0, split))),
-                    UUID.fromString(raw.substring(split + 1)));
+            return new Cursor(Instant.parse(raw.substring(0, split)), UUID.fromString(raw.substring(split + 1)));
         } catch (RuntimeException malformed) {
             throw new BadRequestException("cursor", "That page marker is not one this server issued.");
         }
