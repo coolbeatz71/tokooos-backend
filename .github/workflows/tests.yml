@@ -162,7 +162,7 @@ jobs:
 
             - name: Build the coverage comment
               run: |
-                  python3 scripts/coverage-comment.py \
+                  bash scripts/coverage-comment.sh \
                     --unit coverage/unit/jacoco.xml \
                     --integration coverage/integration/jacoco.xml \
                     --diff coverage/diff-u0.txt \
