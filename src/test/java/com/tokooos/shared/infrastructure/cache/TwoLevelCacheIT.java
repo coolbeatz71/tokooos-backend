@@ -154,6 +154,21 @@ class TwoLevelCacheIT extends BaseIntegrationTest {
     }
 
     /**
+     * Confirms an answer of nothing is handed back and kept nowhere.
+     *
+     * <p>
+     * Driven through the real shared level, so the absence is proved against
+     * a cache that would have stored it rather than one told not to.
+     */
+    @Test
+    void handsBackNothingWithoutKeepingIt() {
+        String key = key();
+
+        assertThat(here.get(key, Set.class, LIFETIME, () -> null)).isNull();
+        assertThat(shared.opsForValue().get(key)).isNull();
+    }
+
+    /**
      * Confirms an eviction here drops the near copy over there as well.
      *
      * <p>
