@@ -1,6 +1,8 @@
 package com.tokooos.shared.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -12,8 +14,10 @@ import org.junit.jupiter.api.Test;
  * Covers how rules combine, through the in-memory half of the contract.
  *
  * <p>
- * The query half is proved by the repository method that uses it, in the
- * integration suite, because that is where a wrong predicate shows up.
+ * Both halves are covered: the in-memory answer, and which builder call each
+ * combinator makes. The second matters because an {@code and} wired to
+ * {@code builder.or} still passes every in-memory test and silently widens a
+ * query. Whether the resulting SQL is right is the repository's own test.
  */
 class SpecificationTest {
 
@@ -34,6 +38,7 @@ class SpecificationTest {
     void requiresBothSidesOfAnAnd() {
         assertThat(ANY.and(ANY).isSatisfiedBy("x")).isTrue();
         assertThat(ANY.and(NONE).isSatisfiedBy("x")).isFalse();
+        assertThat(NONE.and(ANY).isSatisfiedBy("x")).isFalse();
     }
 
     /**
@@ -41,6 +46,7 @@ class SpecificationTest {
      */
     @Test
     void acceptsEitherSideOfAnOr() {
+        assertThat(ANY.or(NONE).isSatisfiedBy("x")).isTrue();
         assertThat(NONE.or(ANY).isSatisfiedBy("x")).isTrue();
         assertThat(NONE.or(NONE).isSatisfiedBy("x")).isFalse();
     }
@@ -59,6 +65,74 @@ class SpecificationTest {
     @Test
     void combinesRulesThatAreThemselvesCombinations() {
         assertThat(ANY.and(NONE.or(ANY)).not().isSatisfiedBy("x")).isFalse();
+    }
+
+    /**
+     * Confirms an and asks the builder for a conjunction of both sides.
+     */
+    @Test
+    void buildsAConjunctionForAnAnd() {
+        CriteriaBuilder builder = mock(CriteriaBuilder.class);
+        Predicate left = mock(Predicate.class);
+        Predicate right = mock(Predicate.class);
+        Predicate combined = mock(Predicate.class);
+        when(builder.and(left, right)).thenReturn(combined);
+
+        Specification<String> rule = producing(left).and(producing(right));
+
+        assertThat(rule.toPredicate(null, null, builder)).isSameAs(combined);
+    }
+
+    /**
+     * Confirms an or asks the builder for a disjunction of both sides.
+     */
+    @Test
+    void buildsADisjunctionForAnOr() {
+        CriteriaBuilder builder = mock(CriteriaBuilder.class);
+        Predicate left = mock(Predicate.class);
+        Predicate right = mock(Predicate.class);
+        Predicate combined = mock(Predicate.class);
+        when(builder.or(left, right)).thenReturn(combined);
+
+        Specification<String> rule = producing(left).or(producing(right));
+
+        assertThat(rule.toPredicate(null, null, builder)).isSameAs(combined);
+    }
+
+    /**
+     * Confirms a not asks the builder to invert the one side it has.
+     */
+    @Test
+    void buildsANegationForANot() {
+        CriteriaBuilder builder = mock(CriteriaBuilder.class);
+        Predicate only = mock(Predicate.class);
+        Predicate inverted = mock(Predicate.class);
+        when(builder.not(only)).thenReturn(inverted);
+
+        Specification<String> rule = producing(only).not();
+
+        assertThat(rule.toPredicate(null, null, builder)).isSameAs(inverted);
+    }
+
+    /**
+     * Builds a rule whose query half returns a known predicate.
+     *
+     * @param predicate what the rule contributes to a query
+     * @return a rule that answers nothing in memory
+     */
+    private static Specification<String> producing(Predicate predicate) {
+        return new Specification<>() {
+
+            @Override
+            public Predicate toPredicate(Root<String> root, CriteriaQuery<?> query, CriteriaBuilder builder) {
+                return predicate;
+            }
+
+            @Override
+            public boolean isSatisfiedBy(String candidate) {
+                throw new UnsupportedOperationException("The in-memory half is proved separately.");
+            }
+        };
     }
 
     /**
