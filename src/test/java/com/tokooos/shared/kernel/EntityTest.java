@@ -2,6 +2,7 @@ package com.tokooos.shared.kernel;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -70,6 +71,30 @@ class EntityTest {
     }
 
     /**
+     * Confirms something that is not an entity at all is never equal.
+     */
+    @Test
+    void refusesToEqualSomethingThatIsNotAnEntity() {
+        assertThat(new Member(UUID.randomUUID(), "one")).isNotEqualTo("not an entity").isNotEqualTo(null);
+    }
+
+    /**
+     * Confirms the audit columns are readable once the listener has written them.
+     */
+    @Test
+    void readsBackWhatTheAuditingListenerWrote() {
+        Member member = new Member(UUID.randomUUID(), "one");
+        Instant written = Instant.ofEpochSecond(1_700_000_000);
+
+        member.recordAudit(written, "SYSTEM", written.plusSeconds(60), "ANONYMOUS");
+
+        assertThat(member.createdAt()).isEqualTo(written);
+        assertThat(member.createdBy()).isEqualTo("SYSTEM");
+        assertThat(member.updatedAt()).isEqualTo(written.plusSeconds(60));
+        assertThat(member.updatedBy()).isEqualTo("ANONYMOUS");
+    }
+
+    /**
      * A member, standing in for any aggregate during the test.
      */
     private static final class Member extends Entity {
@@ -97,6 +122,21 @@ class EntityTest {
          */
         private void rename(String replacement) {
             this.name = replacement;
+        }
+
+        /**
+         * Writes what the auditing listener writes, so the accessors can be read.
+         *
+         * @param created when the row was created
+         * @param creator who created it
+         * @param updated when the row last changed
+         * @param updater who last changed it
+         */
+        private void recordAudit(Instant created, String creator, Instant updated, String updater) {
+            this.createdAt = created;
+            this.createdBy = creator;
+            this.updatedAt = updated;
+            this.updatedBy = updater;
         }
     }
 
