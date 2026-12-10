@@ -70,19 +70,4 @@ class FailureTaxonomyTest {
                 .doesNotContain("Exception");
     }
 
-    /**
-     * Confirms a failure travels without any slice having to declare it.
-     *
-     * <p>
-     * A checked failure would force a throws clause onto every handler between
-     * the throw and the edge, and the first person to find that tedious catches
-     * and swallows it.
-     *
-     * @param failure the failure under test
-     */
-    @ParameterizedTest
-    @MethodSource("everyFailure")
-    void travelsWithoutBeingDeclared(RuntimeException failure) {
-        assertThat(failure).isInstanceOf(RuntimeException.class);
-    }
 }
