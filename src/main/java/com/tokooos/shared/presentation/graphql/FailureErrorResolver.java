@@ -1,7 +1,6 @@
 package com.tokooos.shared.presentation.graphql;
 
 import com.tokooos.shared.presentation.error.ClientFailure;
-import com.tokooos.shared.presentation.error.ErrorCode;
 import com.tokooos.shared.presentation.error.FailureCatalogue;
 import com.tokooos.shared.presentation.http.CorrelationId;
 import graphql.GraphQLError;
@@ -9,7 +8,6 @@ import graphql.GraphqlErrorBuilder;
 import graphql.schema.DataFetchingEnvironment;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
@@ -28,15 +26,6 @@ import org.springframework.stereotype.Component;
 @Component
 @Slf4j
 public class FailureErrorResolver extends DataFetcherExceptionResolverAdapter {
-
-    /**
-     * What the framework's own classification says, per code.
-     *
-     * <p>
-     * Without this every error is classified as a fetching failure, which
-     * tells a reader nothing and disagrees with the code beside it.
-     */
-    private static final Map<ErrorCode, ErrorType> CLASSIFICATIONS = classifications();
 
     /**
      * Decides what a client is told about a failure.
@@ -69,15 +58,15 @@ public class FailureErrorResolver extends DataFetcherExceptionResolverAdapter {
     @Override
     protected GraphQLError resolveToSingleError(Throwable failure, DataFetchingEnvironment environment) {
         ClientFailure described = catalogue.describe(failure);
-        String reference = environment.getGraphQlContext().getOrDefault(CorrelationId.KEY, CorrelationId.current());
+        String reference = CorrelationId.current();
 
-        if (described.code() == ErrorCode.INTERNAL) {
+        if (described.classification() == ErrorType.INTERNAL_ERROR) {
             log.error("Unclassified failure on {}", environment.getExecutionStepInfo().getPath(), failure);
         }
 
         return GraphqlErrorBuilder
                 .newError(environment)
-                .errorType(CLASSIFICATIONS.getOrDefault(described.code(), ErrorType.INTERNAL_ERROR))
+                .errorType(described.classification())
                 .message(described.message())
                 .extensions(membersOf(described, reference))
                 .build();
@@ -98,30 +87,10 @@ public class FailureErrorResolver extends DataFetcherExceptionResolverAdapter {
     private Map<String, Object> membersOf(ClientFailure described, String reference) {
         Map<String, Object> members = new LinkedHashMap<>(described.details());
 
-        members.put("code", described.code().name());
+        members.put("code", described.code());
         members.put("traceId", reference);
         members.put("timestamp", Instant.now(clock).toString());
 
         return members;
-    }
-
-    /**
-     * Builds the classification each code is reported under.
-     *
-     * @return the classification per code
-     */
-    private static Map<ErrorCode, ErrorType> classifications() {
-        Map<ErrorCode, ErrorType> byCode = new EnumMap<>(ErrorCode.class);
-
-        byCode.put(ErrorCode.NOT_FOUND, ErrorType.NOT_FOUND);
-        byCode.put(ErrorCode.CONFLICT, ErrorType.BAD_REQUEST);
-        byCode.put(ErrorCode.BAD_REQUEST, ErrorType.BAD_REQUEST);
-        byCode.put(ErrorCode.RULE_VIOLATION, ErrorType.BAD_REQUEST);
-        byCode.put(ErrorCode.RATE_LIMITED, ErrorType.BAD_REQUEST);
-        byCode.put(ErrorCode.UNAUTHENTICATED, ErrorType.UNAUTHORIZED);
-        byCode.put(ErrorCode.FORBIDDEN, ErrorType.FORBIDDEN);
-        byCode.put(ErrorCode.INTERNAL, ErrorType.INTERNAL_ERROR);
-
-        return Map.copyOf(byCode);
     }
 }
