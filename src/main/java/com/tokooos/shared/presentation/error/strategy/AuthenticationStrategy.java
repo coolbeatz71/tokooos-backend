@@ -1,8 +1,8 @@
 package com.tokooos.shared.presentation.error.strategy;
 
 import com.tokooos.shared.application.failure.AuthenticationException;
-import com.tokooos.shared.presentation.error.ErrorCode;
 import com.tokooos.shared.presentation.error.FailureStrategy;
+import org.springframework.graphql.execution.ErrorType;
 import org.springframework.stereotype.Component;
 
 /**
@@ -16,23 +16,22 @@ import org.springframework.stereotype.Component;
 public class AuthenticationStrategy implements FailureStrategy {
 
     /**
-     * Reports whether this strategy speaks for a failure.
+     * Returns the failure this strategy speaks for.
      *
-     * @param failure the failure that reached the edge
-     * @return true when it is a failed credential
+     * @return the failed credential
      */
     @Override
-    public boolean handles(Throwable failure) {
-        return failure instanceof AuthenticationException;
+    public Class<? extends Throwable> failure() {
+        return AuthenticationException.class;
     }
 
     /**
-     * Returns the code a client branches on.
+     * Returns how the framework reports this kind of failure.
      *
-     * @return UNAUTHENTICATED
+     * @return UNAUTHORIZED
      */
     @Override
-    public ErrorCode code() {
-        return ErrorCode.UNAUTHENTICATED;
+    public ErrorType classification() {
+        return ErrorType.UNAUTHORIZED;
     }
 }
