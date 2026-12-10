@@ -1,9 +1,9 @@
 package com.tokooos.shared.presentation.error.strategy;
 
 import com.tokooos.shared.application.failure.BadRequestException;
-import com.tokooos.shared.presentation.error.ErrorCode;
 import com.tokooos.shared.presentation.error.FailureStrategy;
 import java.util.Map;
+import org.springframework.graphql.execution.ErrorType;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,34 +17,33 @@ import org.springframework.stereotype.Component;
 public class BadRequestStrategy implements FailureStrategy {
 
     /**
-     * Reports whether this strategy speaks for a failure.
+     * Returns the failure this strategy speaks for.
      *
-     * @param failure the failure that reached the edge
-     * @return true when it is a refused input
+     * @return the refused input
      */
     @Override
-    public boolean handles(Throwable failure) {
-        return failure instanceof BadRequestException;
+    public Class<? extends Throwable> failure() {
+        return BadRequestException.class;
     }
 
     /**
-     * Returns the code a client branches on.
+     * Returns how the framework reports this kind of failure.
      *
      * @return BAD_REQUEST
      */
     @Override
-    public ErrorCode code() {
-        return ErrorCode.BAD_REQUEST;
+    public ErrorType classification() {
+        return ErrorType.BAD_REQUEST;
     }
 
     /**
-     * Returns what this failure carries beyond the four every error has.
+     * Returns what this failure carries beyond the three every error has.
      *
-     * @param failure the failure that reached the edge
+     * @param thrown the failure that reached the edge
      * @return the field that was wrong
      */
     @Override
-    public Map<String, Object> details(Throwable failure) {
-        return Map.of("field", ((BadRequestException) failure).field());
+    public Map<String, Object> details(Throwable thrown) {
+        return Map.of("field", ((BadRequestException) thrown).field());
     }
 }
