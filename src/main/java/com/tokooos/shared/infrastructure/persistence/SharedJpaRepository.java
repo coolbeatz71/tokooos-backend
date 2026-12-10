@@ -71,6 +71,22 @@ public class SharedJpaRepository<T extends Entity> extends SimpleJpaRepository<T
     }
 
     /**
+     * Refuses when no aggregate with this identity exists.
+     *
+     * <p>
+     * Asks the database whether the row is there rather than loading it, for
+     * the slices that need the thing to exist but never read it.
+     *
+     * @param id the identity to look for
+     */
+    @Override
+    public void existsByIdOrThrow(UUID id) {
+        if (!existsById(id)) {
+            throw new NotFoundException(getDomainClass().getSimpleName(), id);
+        }
+    }
+
+    /**
      * Finds the one aggregate a rule accepts.
      *
      * @param specification the rule to match on
