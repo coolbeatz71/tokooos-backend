@@ -6,6 +6,7 @@ import com.tokooos.shared.application.failure.BadRequestException;
 import com.tokooos.shared.application.failure.ConflictException;
 import com.tokooos.shared.application.failure.NotFoundException;
 import com.tokooos.shared.application.failure.RateLimitExceededException;
+import com.tokooos.shared.application.paging.Cursor;
 import com.tokooos.shared.application.paging.CursorPage;
 import com.tokooos.shared.domain.Specification;
 import com.tokooos.shared.kernel.rule.DomainRuleException;
@@ -40,12 +41,19 @@ public class FailureProbe {
     private final AuditProbeRepository probes;
 
     /**
+     * The one thing validation is applied to, so a refusal can be provoked.
+     */
+    private final ProbeCommandHandler handler;
+
+    /**
      * Creates the probe over the repository it writes through.
      *
      * @param probes where the duplicate is written
+     * @param handler what validation is applied to
      */
-    public FailureProbe(AuditProbeRepository probes) {
+    public FailureProbe(AuditProbeRepository probes, ProbeCommandHandler handler) {
         this.probes = probes;
+        this.handler = handler;
     }
 
     /**
@@ -115,7 +123,7 @@ public class FailureProbe {
      */
     @QueryMapping
     public String ruleRefused() {
-        throw new DomainRuleException("identity.member.email-already-used", "ada@example.test");
+        throw new DomainRuleException("example.rule.refused", "ada@example.test");
     }
 
     /**
@@ -204,7 +212,7 @@ public class FailureProbe {
 
         CursorPage<AuditProbe> page = probes.pageAfter(everything(), null, size);
 
-        return Connection.from(page, AuditProbe::label, Connection::markerFor);
+        return Connection.from(page, AuditProbe::label, probe -> Cursor.pointingAt(probe).encoded());
     }
 
     /**
@@ -225,6 +233,22 @@ public class FailureProbe {
                 return true;
             }
         };
+    }
+
+    /**
+     * Hands a label to a handler and lets the validator refuse it.
+     *
+     * <p>
+     * Nothing is checked here. Whatever comes back was decided by the
+     * validator, which is the only thing that sees the command before the
+     * handler does.
+     *
+     * @param label the value to put through the validator
+     * @return the label, when the validator accepts it
+     */
+    @QueryMapping
+    public String validating(@Argument String label) {
+        return handler.handle(new ProbeCommand(label));
     }
 
     /**
