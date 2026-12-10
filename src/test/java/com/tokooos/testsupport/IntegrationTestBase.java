@@ -16,5 +16,5 @@ import org.springframework.test.context.TestPropertySource;
 @SpringBootTest
 @Import({DatabaseContainer.class, CacheContainer.class})
 @TestPropertySource(properties = "spring.flyway.locations=classpath:db/migration,classpath:db/testing")
-public abstract class BaseIntegrationTest {
+public abstract class IntegrationTestBase {
 }

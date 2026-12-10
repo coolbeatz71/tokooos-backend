@@ -2,7 +2,7 @@ package com.tokooos;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.tokooos.testsupport.BaseIntegrationTest;
+import com.tokooos.testsupport.IntegrationTestBase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -20,7 +20,7 @@ import org.springframework.core.env.Environment;
  * because the application starts perfectly well with either of them wrong and
  * the damage only shows later.
  */
-class ApplicationStartupIT extends BaseIntegrationTest {
+class ApplicationStartupIT extends IntegrationTestBase {
 
     /**
      * The settings the running application resolved.

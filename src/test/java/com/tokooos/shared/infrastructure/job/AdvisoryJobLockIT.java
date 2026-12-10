@@ -3,7 +3,7 @@ package com.tokooos.shared.infrastructure.job;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tokooos.shared.application.job.JobLock;
-import com.tokooos.testsupport.BaseIntegrationTest;
+import com.tokooos.testsupport.IntegrationTestBase;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -22,7 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  * thread below stands in for the other instance running the same schedule at
  * the same moment, which is the situation the lock exists for.
  */
-class AdvisoryJobLockIT extends BaseIntegrationTest {
+class AdvisoryJobLockIT extends IntegrationTestBase {
 
     /**
      * How long a thread waits before the test gives up on it.

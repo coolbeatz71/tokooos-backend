@@ -9,7 +9,7 @@ import com.tokooos.shared.application.paging.CursorPage;
 import com.tokooos.shared.domain.Specification;
 import com.tokooos.testsupport.AuditProbe;
 import com.tokooos.testsupport.AuditProbeRepository;
-import com.tokooos.testsupport.BaseIntegrationTest;
+import com.tokooos.testsupport.IntegrationTestBase;
 import com.tokooos.testsupport.MovableTime;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -31,7 +31,7 @@ import org.springframework.context.annotation.Import;
  * ties on the identity repeats rows and loses others.
  */
 @Import(MovableTime.class)
-class SharedRepositoryIT extends BaseIntegrationTest {
+class SharedRepositoryIT extends IntegrationTestBase {
 
     /**
      * The repository under test, declared as both the port and the provider.
