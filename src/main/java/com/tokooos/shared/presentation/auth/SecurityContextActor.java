@@ -1,6 +1,7 @@
 package com.tokooos.shared.presentation.auth;
 
 import com.tokooos.shared.application.actor.CurrentActor;
+import com.tokooos.shared.presentation.http.CorrelationId;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -11,7 +12,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.RequestContextHolder;
 
 /**
  * Answers who is behind the operation, for a request and for a job alike.
@@ -93,11 +93,16 @@ public class SecurityContextActor implements CurrentActor {
      * and work nobody asked for. Both lack a member, and an incident turns
      * on telling them apart.
      *
+     * <p>
+     * Answered from the reference every request is tagged with rather than
+     * from the request itself, because the container reuses its request
+     * objects and work that outlives a response would read the next caller's.
+     *
      * @return true when the operation came from a request
      */
     @Override
     public boolean hasRequestContext() {
-        return RequestContextHolder.getRequestAttributes() != null;
+        return CorrelationId.current() != null;
     }
 
     /**
