@@ -2,12 +2,13 @@ package com.tokooos.shared.application.port;
 
 import com.tokooos.shared.application.paging.Cursor;
 import com.tokooos.shared.application.paging.CursorPage;
+import com.tokooos.shared.domain.RepositoryPort;
 import com.tokooos.shared.domain.Specification;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * What every module's repository repeats, declared once and free of a provider.
+ * The identity operations every repository offers, plus reads driven by a rule.
  *
  * <p>
  * A module's own port extends this and adds the few lookups that module needs.
@@ -15,61 +16,15 @@ import java.util.Optional;
  * injects a port and never sees a framework type, and nothing has to be
  * written to make that true.
  *
+ * <p>
+ * What a repository offers by identity is declared beside the aggregate it
+ * holds and inherited here. Rules and pages belong to this tier instead,
+ * because a specification is something a use case composes.
+ *
  * @param <T> the aggregate this repository holds
  * @param <I> the type of its identity
  */
-public interface SharedRepository<T, I> {
-
-    /**
-     * Finds an aggregate by its identity.
-     *
-     * @param id the identity to look for
-     * @return the aggregate, or empty when nothing carries that identity
-     */
-    Optional<T> findById(I id);
-
-    /**
-     * Finds an aggregate by its identity, or refuses.
-     *
-     * <p>
-     * The guard lives here so the failure and its wording are written once. A
-     * handler that loads and checks for itself words the same miss differently
-     * in every slice.
-     *
-     * @param id the identity to look for
-     * @return the aggregate
-     * @throws com.tokooos.shared.application.failure.NotFoundException when nothing carries that
-     *         identity
-     */
-    T findByIdOrThrow(I id);
-
-    /**
-     * Reports whether an aggregate with this identity exists.
-     *
-     * @param id the identity to look for
-     * @return true when something carries it
-     */
-    boolean existsById(I id);
-
-    /**
-     * Writes an aggregate, whether it is new or changed.
-     *
-     * @param aggregate the aggregate to write
-     * @param <S> the aggregate's own type, so a subtype is returned as itself
-     * @return the written aggregate
-     */
-    <S extends T> S save(S aggregate);
-
-    /**
-     * Removes an aggregate.
-     *
-     * <p>
-     * For a type the product withdraws rather than destroys, this is the soft
-     * delete its mapping declares, not a row leaving the table.
-     *
-     * @param aggregate the aggregate to remove
-     */
-    void delete(T aggregate);
+public interface SharedRepository<T, I> extends RepositoryPort<T, I> {
 
     /**
      * Finds the one aggregate a rule accepts.
