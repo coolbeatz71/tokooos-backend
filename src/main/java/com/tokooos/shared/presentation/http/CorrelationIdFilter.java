@@ -3,26 +3,23 @@ package com.tokooos.shared.presentation.http;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Collections;
-import java.util.Enumeration;
-import java.util.List;
 import org.slf4j.MDC;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Gives every request a reference, and gives it back on the response.
  *
  * <p>
- * An identifier the caller sent is kept rather than replaced, so a request
- * that crossed another service can still be followed end to end. Anything
- * else gets a fresh one.
+ * A reference the caller sent is kept rather than replaced, so a request that
+ * crossed another service can still be followed end to end. It is kept only
+ * when it is shaped like one this server would have issued; anything else
+ * gets a fresh reference, because the value is written to every log line of
+ * the request and echoed on the response.
  *
  * <p>
  * First in the chain on purpose: a failure in a later filter should still be
@@ -48,46 +45,15 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        String inbound = request.getHeader(CorrelationId.HEADER);
-        String reference = StringUtils.hasText(inbound) ? inbound : CorrelationId.fresh();
+        String reference = CorrelationId.accepted(request.getHeader(CorrelationId.HEADER));
 
         MDC.put(CorrelationId.KEY, reference);
         response.setHeader(CorrelationId.HEADER, reference);
 
         try {
-            chain.doFilter(carrying(request, reference), response);
+            chain.doFilter(request, response);
         } finally {
             MDC.remove(CorrelationId.KEY);
         }
-    }
-
-    /**
-     * Presents the request as though the caller had sent the reference.
-     *
-     * <p>
-     * Anything downstream that reads request headers then sees the same
-     * reference whether the caller supplied one or this filter made it up.
-     * Without this, work that happens after the filter returns has no way to
-     * learn the reference the caller was given.
-     *
-     * @param request the request being handled
-     * @param reference the identifier this request is known by
-     * @return the request, with the reference among its headers
-     */
-    private static HttpServletRequest carrying(HttpServletRequest request, String reference) {
-        return new HttpServletRequestWrapper(request) {
-
-            @Override
-            public String getHeader(String name) {
-                return CorrelationId.HEADER.equalsIgnoreCase(name) ? reference : super.getHeader(name);
-            }
-
-            @Override
-            public Enumeration<String> getHeaders(String name) {
-                return CorrelationId.HEADER.equalsIgnoreCase(name)
-                        ? Collections.enumeration(List.of(reference))
-                        : super.getHeaders(name);
-            }
-        };
     }
 }
