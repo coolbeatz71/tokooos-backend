@@ -58,10 +58,12 @@ The domain owns the shape; the mapping declares how that shape is stored.
 What stays out of the entity: a Spring type, a provider client, a
 repository reference, and any annotation from `infrastructure`.
 
-The repository the application sees is a **port** declared in
-`application`, naming only the methods the use cases need. The Spring Data
-interface in `infrastructure` extends that port and has no body. The
-handler injects the port and never sees a framework type.
+The repository the application sees is a **port**, naming only the methods
+the use cases need. What it offers by identity is declared in `domain`
+beside the aggregate; the specification reads and the page are added in
+`application`. The Spring Data interface in `infrastructure` extends that
+port and has no body. The handler injects the port and never sees a
+framework type.
 
 ## Schema ownership
 
