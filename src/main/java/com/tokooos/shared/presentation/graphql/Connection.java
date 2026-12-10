@@ -1,8 +1,6 @@
 package com.tokooos.shared.presentation.graphql;
 
-import com.tokooos.shared.application.paging.Cursor;
 import com.tokooos.shared.application.paging.CursorPage;
-import com.tokooos.shared.kernel.Entity;
 import java.util.List;
 import java.util.function.Function;
 
@@ -58,20 +56,6 @@ public record Connection<T>(List<Edge<T>> edges, PageInfo pageInfo) {
                 .toList();
 
         return new Connection<>(edges, new PageInfo(page.hasNext(), page.endCursor()));
-    }
-
-    /**
-     * Builds the marker that continues from one persisted item.
-     *
-     * <p>
-     * The same sort key and tie break the repository ordered by, so a marker
-     * handed out here means the same thing when it comes back.
-     *
-     * @param item the item the marker points at
-     * @return the encoded marker
-     */
-    public static String markerFor(Entity item) {
-        return new Cursor(item.createdAt(), item.id()).encoded();
     }
 
     /**
