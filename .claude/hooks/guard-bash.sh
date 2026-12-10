@@ -56,4 +56,16 @@ case "$cmd" in
         deny "Flyway owns the schema. ddl-auto stays on validate." ;;
 esac
 
+# Writing a source file through the shell skips the checks that run on a write:
+# the Java linter and the staged precheck both fire on Write and Edit and on
+# nothing else. A heredoc into src/ therefore lands unexamined, and what it
+# misses is exactly what those checks exist for.
+case "$cmd" in
+    *"src/main"*|*"src/test"*|*".claude/"*|*"docs/"*)
+        case "$cmd" in
+            *"cat >"*|*"cat >>"*|*"tee "*|*"sed -i"*|*"> src/"*|*">> src/"*)
+                deny "Write this with the Write or Edit tool, not through the shell. The linter and the precheck run on a write and never see a shell redirect." ;;
+        esac ;;
+esac
+
 exit 0
