@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.tokooos.shared.kernel.AuditActor;
 import com.tokooos.testsupport.AuditProbe;
 import com.tokooos.testsupport.AuditProbeRepository;
-import com.tokooos.testsupport.BaseIntegrationTest;
+import com.tokooos.testsupport.IntegrationTestBase;
 import com.tokooos.testsupport.MovableTime;
 import com.tokooos.testsupport.MutableClock;
 import java.time.Clock;
@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.context.request.RequestContextHolder;
 
 /**
  * Drives a real save and reads back what nobody wrote.
@@ -26,7 +27,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * real provider and a real database.
  */
 @Import(MovableTime.class)
-class AuditingIT extends BaseIntegrationTest {
+class AuditingIT extends IntegrationTestBase {
 
     /**
      * Reaches the probe table the way a module's repository would.
@@ -66,9 +67,16 @@ class AuditingIT extends BaseIntegrationTest {
      * The distinction this proves is the one an incident turns on: nobody
      * signed in and no request arrived, which is a different thing from a
      * visitor who simply has not signed in.
+     *
+     * <p>
+     * The request is cleared first because the test harness binds one of its
+     * own to the thread. Without that, this test runs in exactly the
+     * situation it claims to be testing the absence of.
      */
     @Test
     void recordsWorkWithNoRequestBehindItAsTheSystem() {
+        RequestContextHolder.resetRequestAttributes();
+
         AuditProbe saved = probes.saveAndFlush(new AuditProbe(UUID.randomUUID(), label()));
 
         AuditProbe found = probes.findById(saved.id()).orElseThrow();
