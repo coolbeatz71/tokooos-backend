@@ -14,6 +14,10 @@
 #   --staged     diff against the index rather than the working tree
 #   --file FILE  check that one file, silent unless it breaches
 #   --skip-deps  skip the dependency audit, which is the slow one
+#
+# A missing scanner fails rather than skips. A check that quietly does not run
+# reports the same green as one that ran and found nothing, which is the one
+# outcome a gate must never produce.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
@@ -98,7 +102,10 @@ fi
 if [ "$SKIP_DEPS" = false ]; then
     echo "== deps"
     if ! command -v trivy >/dev/null 2>&1; then
-        printf '%s\n' "${YELLOW}deps   skipped: trivy is not installed (brew install trivy)${NC}"
+        printf '%s\n' "${RED}deps   cannot run: trivy is not installed${NC}"
+        printf '%s\n' "       install it with: brew install trivy"
+        printf '%s\n' "       or skip this leg deliberately with: precheck.sh --skip-deps"
+        FAILED=1
     elif trivy fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
         --exit-code 1 --quiet . >/tmp/precheck-deps.log 2>&1; then
         printf '%s\n' "${GREEN}deps   passed${NC}"
