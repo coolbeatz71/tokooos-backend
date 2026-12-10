@@ -4,10 +4,11 @@ package com.tokooos.shared.application.failure;
  * Raised when the thing a request addresses does not exist.
  *
  * <p>
- * The message names the kind of thing and what was looked up, never the query
- * that found nothing, because an error describing the search describes the
- * schema. The structured constructors exist so that message reads the same
- * wherever it is raised, rather than drifting with whoever wrote the call.
+ * The message names the kind of thing and what was looked up, and is written
+ * for whoever reads the log. The edge replaces it before anything is sent,
+ * because a value repeated back answers whether that value is registered.
+ * The structured constructors exist so the line reads the same wherever it is
+ * raised, rather than drifting with whoever wrote the call.
  */
 public class NotFoundException extends RuntimeException {
 
