@@ -1,7 +1,10 @@
 package com.tokooos.shared.presentation.error;
 
+import com.tokooos.shared.application.failure.InternalServerException;
+import com.tokooos.shared.application.failure.message.SharedFailureMessage;
 import java.util.List;
 import java.util.Map;
+import org.springframework.graphql.execution.ErrorType;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,22 +20,24 @@ import org.springframework.stereotype.Component;
 public class FailureCatalogue {
 
     /**
-     * What is said about a failure nobody classified.
-     */
-    private static final String UNCLASSIFIED = "Something went wrong. The reference below identifies this incident.";
-
-    /**
      * Everything that knows what to say about one kind of failure.
      */
     private final List<FailureStrategy> strategies;
 
     /**
+     * What a person reads, in the language they asked for.
+     */
+    private final SharedFailureMessage wording;
+
+    /**
      * Creates the catalogue over every strategy the application registered.
      *
      * @param strategies one per kind of failure
+     * @param wording what a person reads
      */
-    public FailureCatalogue(List<FailureStrategy> strategies) {
+    public FailureCatalogue(List<FailureStrategy> strategies, SharedFailureMessage wording) {
         this.strategies = List.copyOf(strategies);
+        this.wording = wording;
     }
 
     /**
@@ -47,7 +52,7 @@ public class FailureCatalogue {
                 .filter(strategy -> strategy.handles(failure))
                 .findFirst()
                 .map(strategy -> known(strategy, failure))
-                .orElseGet(FailureCatalogue::unclassified);
+                .orElseGet(this::unclassified);
     }
 
     /**
@@ -58,7 +63,11 @@ public class FailureCatalogue {
      * @return what the client is told
      */
     private static ClientFailure known(FailureStrategy strategy, Throwable failure) {
-        return new ClientFailure(strategy.code(), failure.getMessage(), strategy.details(failure));
+        return new ClientFailure(
+                strategy.code(),
+                strategy.classification(),
+                strategy.message(failure),
+                strategy.details(failure));
     }
 
     /**
@@ -71,7 +80,11 @@ public class FailureCatalogue {
      *
      * @return what the client is told when nothing classified the failure
      */
-    private static ClientFailure unclassified() {
-        return new ClientFailure(ErrorCode.INTERNAL, UNCLASSIFIED, Map.of());
+    private ClientFailure unclassified() {
+        return new ClientFailure(
+                InternalServerException.class.getSimpleName(),
+                ErrorType.INTERNAL_ERROR,
+                wording.unexpected(),
+                Map.of());
     }
 }
