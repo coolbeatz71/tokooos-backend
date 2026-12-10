@@ -1,13 +1,13 @@
 package com.tokooos.shared.presentation.http;
 
+import java.util.Locale;
 import java.util.Map;
 import org.slf4j.MDC;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.task.TaskDecorator;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.RequestContextHolder;
 
 /**
  * Carries what a request knows onto the thread that does its work.
@@ -15,10 +15,16 @@ import org.springframework.web.context.request.RequestContextHolder;
  * <p>
  * Work handed to the application's executor runs on a thread that never saw
  * the request. Everything the framework keeps per thread is therefore absent
- * there: who the caller is, which request this belongs to, and the reference
- * the log is keyed by. Each of those reads as a plain answer rather than as
- * an error, so without this a signed in caller looks anonymous, a request
- * looks like a scheduled job, and a log line belongs to nobody.
+ * there: who the caller is, which request this belongs to, the reference the
+ * log is keyed by, and the language the answer is owed in. Each of those
+ * reads as a plain answer rather than as an error, so without this a signed
+ * in caller looks anonymous, a request looks like a scheduled job, a log line
+ * belongs to nobody, and every message comes back in the default language.
+ *
+ * <p>
+ * Only copies travel. The servlet container reuses its request objects as
+ * soon as a response is written, so work still running would be reading
+ * whichever caller arrived next.
  */
 @Component
 public class RequestContextTaskDecorator implements TaskDecorator {
@@ -31,11 +37,11 @@ public class RequestContextTaskDecorator implements TaskDecorator {
      */
     @Override
     public Runnable decorate(Runnable work) {
-        RequestAttributes request = RequestContextHolder.getRequestAttributes();
         SecurityContext caller = SecurityContextHolder.getContext();
         Map<String, String> diagnostics = MDC.getCopyOfContextMap();
+        Locale language = LocaleContextHolder.getLocale();
 
-        return () -> runKnowing(work, request, caller, diagnostics);
+        return () -> runKnowing(work, caller, diagnostics, language);
     }
 
     /**
@@ -47,20 +53,17 @@ public class RequestContextTaskDecorator implements TaskDecorator {
      * fault nobody sees until the two happen to differ.
      *
      * @param work what was submitted
-     * @param request the request the work belongs to, if any
      * @param caller who the work is being done for
      * @param diagnostics what the log should carry
+     * @param language what the answer is owed in
      */
     private static void runKnowing(
             Runnable work,
-            RequestAttributes request,
             SecurityContext caller,
-            Map<String, String> diagnostics) {
-        if (request != null) {
-            RequestContextHolder.setRequestAttributes(request);
-        }
-
+            Map<String, String> diagnostics,
+            Locale language) {
         SecurityContextHolder.setContext(caller);
+        LocaleContextHolder.setLocale(language);
 
         if (diagnostics != null) {
             MDC.setContextMap(diagnostics);
@@ -69,8 +72,8 @@ public class RequestContextTaskDecorator implements TaskDecorator {
         try {
             work.run();
         } finally {
-            RequestContextHolder.resetRequestAttributes();
             SecurityContextHolder.clearContext();
+            LocaleContextHolder.resetLocaleContext();
             MDC.clear();
         }
     }
