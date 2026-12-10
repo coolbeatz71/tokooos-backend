@@ -143,6 +143,11 @@ alone.
 
 - Never push, open a pull request, or touch the remote unless the message
   asking for the work says to.
+- Never push or open a pull request for a spec before `code-reviewer` has run
+  on that branch. It runs last, not eventually: a review after the pull
+  request is open is a review of something already being read by somebody
+  else. `./scripts/review-gate.sh` is the check, and the pre-push hook runs
+  it.
 - Never mention AI, Claude, or an assistant in a commit message or a pull
   request description.
 - Report what was actually run. A test that was not executed is not a
