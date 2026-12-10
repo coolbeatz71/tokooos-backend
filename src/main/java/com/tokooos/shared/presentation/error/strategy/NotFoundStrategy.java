@@ -1,9 +1,9 @@
 package com.tokooos.shared.presentation.error.strategy;
 
 import com.tokooos.shared.application.failure.NotFoundException;
-import com.tokooos.shared.presentation.error.ErrorCode;
+import com.tokooos.shared.application.failure.message.SharedFailureMessage;
 import com.tokooos.shared.presentation.error.FailureStrategy;
-import java.util.Map;
+import org.springframework.graphql.execution.ErrorType;
 import org.springframework.stereotype.Component;
 
 /**
@@ -11,42 +11,69 @@ import org.springframework.stereotype.Component;
  *
  * <p>
  * The kind of thing is named, never the lookup that found nothing. An
- * error that describes the search describes the schema.
+ * error that describes the search describes the schema, and an error
+ * repeating the value that was searched on answers whether that value
+ * exists, which is the question a stranger is asking.
  */
 @Component
 public class NotFoundStrategy implements FailureStrategy {
 
     /**
-     * Reports whether this strategy speaks for a failure.
-     *
-     * @param failure the failure that reached the edge
-     * @return true when it is a miss
+     * What a person reads, in the language they asked for.
      */
-    @Override
-    public boolean handles(Throwable failure) {
-        return failure instanceof NotFoundException;
+    private final SharedFailureMessage wording;
+
+    /**
+     * Creates the strategy over the wording it hands out.
+     *
+     * @param wording what a person reads
+     */
+    public NotFoundStrategy(SharedFailureMessage wording) {
+        this.wording = wording;
     }
 
     /**
-     * Returns the code a client branches on.
+     * Returns the failure this strategy speaks for.
+     *
+     * @return the miss
+     */
+    @Override
+    public Class<? extends Throwable> failure() {
+        return NotFoundException.class;
+    }
+
+    /**
+     * Returns how the framework reports this kind of failure.
      *
      * @return NOT_FOUND
      */
     @Override
-    public ErrorCode code() {
-        return ErrorCode.NOT_FOUND;
+    public ErrorType classification() {
+        return ErrorType.NOT_FOUND;
     }
 
     /**
-     * Returns what this failure carries beyond the four every error has.
+     * Returns what a person reads, naming the kind of thing and no more.
      *
-     * @param failure the failure that reached the edge
-     * @return the kind of thing, when the failure named one
+     * <p>
+     * The failure's own message repeats what was searched on and the value
+     * that matched nothing. Handing that back answers whether a value is
+     * registered, so it stays on the failure for the log and goes no
+     * further. A message written at the call site is passed through, since
+     * nothing structured it.
+     *
+     * @param thrown the failure that reached the edge
+     * @return a sentence naming the kind of thing that was missing
      */
     @Override
-    public Map<String, Object> details(Throwable failure) {
-        String subject = ((NotFoundException) failure).subject();
+    public String message(Throwable thrown) {
+        String subject = ((NotFoundException) thrown).subject();
 
-        return subject == null ? Map.of() : Map.of("subject", subject);
+        if (subject == null) {
+            return thrown.getMessage();
+        }
+
+        return wording.notFound(subject);
     }
+
 }
