@@ -1,8 +1,8 @@
 package com.tokooos.shared.presentation.error.strategy;
 
 import com.tokooos.shared.application.failure.AuthorizationException;
-import com.tokooos.shared.presentation.error.ErrorCode;
 import com.tokooos.shared.presentation.error.FailureStrategy;
+import org.springframework.graphql.execution.ErrorType;
 import org.springframework.stereotype.Component;
 
 /**
@@ -16,23 +16,22 @@ import org.springframework.stereotype.Component;
 public class AuthorizationStrategy implements FailureStrategy {
 
     /**
-     * Reports whether this strategy speaks for a failure.
+     * Returns the failure this strategy speaks for.
      *
-     * @param failure the failure that reached the edge
-     * @return true when it is a refusal to allow
+     * @return the refusal to allow
      */
     @Override
-    public boolean handles(Throwable failure) {
-        return failure instanceof AuthorizationException;
+    public Class<? extends Throwable> failure() {
+        return AuthorizationException.class;
     }
 
     /**
-     * Returns the code a client branches on.
+     * Returns how the framework reports this kind of failure.
      *
      * @return FORBIDDEN
      */
     @Override
-    public ErrorCode code() {
-        return ErrorCode.FORBIDDEN;
+    public ErrorType classification() {
+        return ErrorType.FORBIDDEN;
     }
 }
