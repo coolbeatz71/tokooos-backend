@@ -3,6 +3,7 @@ package com.tokooos.shared.presentation.auth;
 import com.tokooos.shared.application.actor.CurrentActor;
 import com.tokooos.shared.application.failure.AuthenticationException;
 import com.tokooos.shared.application.failure.AuthorizationException;
+import com.tokooos.shared.application.failure.message.SharedFailureMessage;
 import java.lang.reflect.Method;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -28,27 +29,24 @@ import org.springframework.stereotype.Component;
 public class AuthorisationAspect {
 
     /**
-     * What a caller is told when they have not signed in.
-     */
-    private static final String NOT_SIGNED_IN = "Sign in to do that.";
-
-    /**
-     * What a caller is told when they have signed in and may not.
-     */
-    private static final String NOT_ALLOWED = "You do not have access to that.";
-
-    /**
      * Who is behind the request.
      */
     private final CurrentActor actor;
 
     /**
-     * Creates the aspect over the actor it asks.
+     * What a person reads, in the language they asked for.
+     */
+    private final SharedFailureMessage wording;
+
+    /**
+     * Creates the aspect over the actor it asks and the wording it refuses with.
      *
      * @param actor who is behind the request
+     * @param wording what a person reads
      */
-    public AuthorisationAspect(CurrentActor actor) {
+    public AuthorisationAspect(CurrentActor actor, SharedFailureMessage wording) {
         this.actor = actor;
+        this.wording = wording;
     }
 
     /**
@@ -61,7 +59,7 @@ public class AuthorisationAspect {
     @Around("execution(* *(..)) && @annotation(com.tokooos.shared.presentation.auth.RequiresAuthentication)")
     public Object requireAMember(ProceedingJoinPoint joinPoint) throws Throwable {
         if (!actor.isAuthenticated()) {
-            throw new AuthenticationException(NOT_SIGNED_IN);
+            throw new AuthenticationException(wording.notSignedIn());
         }
 
         return joinPoint.proceed();
@@ -99,11 +97,11 @@ public class AuthorisationAspect {
      */
     Object enforce(ProceedingJoinPoint joinPoint, RequiresRole required) throws Throwable {
         if (!actor.isAuthenticated()) {
-            throw new AuthenticationException(NOT_SIGNED_IN);
+            throw new AuthenticationException(wording.notSignedIn());
         }
 
         if (!actor.roles().contains(required.value())) {
-            throw new AuthorizationException(NOT_ALLOWED);
+            throw new AuthorizationException(wording.notAllowed());
         }
 
         return joinPoint.proceed();
