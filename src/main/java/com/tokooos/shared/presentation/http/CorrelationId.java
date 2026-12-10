@@ -25,6 +25,11 @@ public final class CorrelationId {
     public static final String HEADER = "X-Correlation-Id";
 
     /**
+     * The length of the canonical form, which the parser alone does not insist on.
+     */
+    private static final int CANONICAL_LENGTH = 36;
+
+    /**
      * Holds no state of its own.
      */
     private CorrelationId() {
@@ -46,5 +51,30 @@ public final class CorrelationId {
      */
     public static String fresh() {
         return UUID.randomUUID().toString();
+    }
+
+    /**
+     * Returns the reference a request will be known by.
+     *
+     * <p>
+     * A caller's own reference is kept only when it is shaped like one this
+     * server issues. The value is written to every log line of the request
+     * and returned on the response, so an unchecked one lets a caller put
+     * whatever they like into both, and lets them collide deliberately with
+     * a reference they have seen.
+     *
+     * @param inbound what the caller sent, which may be null
+     * @return the caller's reference when it is well formed, a fresh one otherwise
+     */
+    public static String accepted(String inbound) {
+        if (inbound == null || inbound.length() != CANONICAL_LENGTH) {
+            return fresh();
+        }
+
+        try {
+            return UUID.fromString(inbound).toString();
+        } catch (IllegalArgumentException malformed) {
+            return fresh();
+        }
     }
 }
