@@ -51,8 +51,8 @@ sees a Spring Data type.
 
 ### How the application avoids Spring Data
 
-The port is declared in `application` with the methods the use cases need.
-The Spring Data interface in `infrastructure` extends it:
+The port is declared with the methods the use cases need. The Spring Data
+interface in `infrastructure` extends it:
 
 - the port names only the capability, so interface segregation holds
 - the adapter is an interface with no body, so there is nothing to write
@@ -60,11 +60,30 @@ The Spring Data interface in `infrastructure` extends it:
 
 This is what keeps the boundary free rather than expensive.
 
-The application layer declares what it needs as a **port**: a narrow
-interface defined by the code that uses it, named for the capability
-(`EmailSender`, `MediaStore`), not for the technology. Infrastructure
-provides the adapter. Neither references the other; the configuration class
-is the only place both names appear.
+A port is a narrow interface defined by the code that uses it, named for
+the capability (`EmailSender`, `MediaStore`), not for the technology.
+Infrastructure provides the adapter. Neither references the other; the
+configuration class is the only place both names appear.
+
+### Which tier a port is declared in
+
+Almost all of them sit in `application`, because almost all of them exist
+for a use case. The repository is the exception, and it is split:
+
+| Tier | Declares | Because |
+| --- | --- | --- |
+| `domain` | `RepositoryPort`: find, exist, save, delete, by identity | How an aggregate is stored and loaded belongs beside the aggregate. It names no failure and no provider |
+| `application` | `SharedRepository extends RepositoryPort`: the specification reads and the page | A rule and a page are things a use case composes, not properties of the aggregate |
+
+A module's own port extends `SharedRepository` and adds its lookups. The
+provider interface mixes in the Spring Data one, which is why neither side
+is written by hand.
+
+One consequence worth stating, because it looks like an omission:
+`RepositoryPort` puts no bound on its aggregate type. A bound changes what
+`save` erases to, and the provider interface a module mixes in then stops
+satisfying it. Only an aggregate root is given a repository; that is a rule
+here, not a constraint the compiler holds.
 
 ## Vertical slices
 
