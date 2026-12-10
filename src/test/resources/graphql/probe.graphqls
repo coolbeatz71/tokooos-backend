@@ -1,0 +1,50 @@
+# A schema that exists only on the test classpath.
+#
+# The shared tier has no fields of its own, so proving what a client is told
+# needs something to ask for. Each field below exercises one thing and
+# nothing else.
+
+scalar UUID
+scalar DateTime
+scalar Date
+
+type PageInfo {
+    hasNextPage: Boolean!
+    endCursor: String
+}
+
+type ProbeEdge {
+    node: String!
+    cursor: String!
+}
+
+type ProbeConnection {
+    edges: [ProbeEdge!]!
+    pageInfo: PageInfo!
+}
+
+type Node {
+    name: String
+    child: Node
+}
+
+type Query {
+    missing: String
+    conflicting: String
+    badInput: String
+    unauthenticated: String
+    forbidden: String
+    throttled: String
+    ruleRefused: String
+    unclassified: String
+    duplicating: String
+    recording: String
+    membersOnly: String
+    editorsOnly: String
+    probePage(size: Int!): ProbeConnection!
+    fine: String
+    identifier: UUID
+    moment: DateTime
+    day: Date
+    root: Node
+}
