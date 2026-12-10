@@ -24,10 +24,18 @@ fi
 echo "== Code scanning on ${REPO}@${REF}"
 ALERTS="$(mktemp)"; trap 'rm -f "$ALERTS"' EXIT
 
-if ! gh api "repos/${REPO}/code-scanning/alerts?ref=${REF}&state=open&per_page=100" \
+# Ask whether the ref was ever analysed before asking what it found. The alerts
+# endpoint answers 200 with an empty list for a ref nothing has ever scanned,
+# which reads exactly like a clean one.
+ANALYSED="$(gh api "repos/${REPO}/code-scanning/analyses?ref=${REF}&per_page=1" 2>/dev/null || echo "")"
+
+if [ -z "$ANALYSED" ] || [ "$ANALYSED" = "[]" ]; then
+    echo "No code-scanning data for this ref. Nothing has analysed it, so this is"
+    echo "not a clean result. Either the Security workflow has not run on it, or"
+    echo "code scanning is not enabled for this repository."
+elif ! gh api "repos/${REPO}/code-scanning/alerts?ref=${REF}&state=open&per_page=100" \
     > "$ALERTS" 2>/dev/null; then
-    echo "No code-scanning data for this ref. Either the Security workflow has not"
-    echo "run on it, or code scanning is not enabled for this repository."
+    echo "The ref has been analysed, but its alerts could not be read."
 else
     python3 - "$ALERTS" <<'PYEOF'
 import json, pathlib, sys
