@@ -1,9 +1,9 @@
 package com.tokooos.shared.presentation.error.strategy;
 
 import com.tokooos.shared.kernel.rule.DomainRuleException;
-import com.tokooos.shared.presentation.error.ErrorCode;
 import com.tokooos.shared.presentation.error.FailureStrategy;
 import java.util.Map;
+import org.springframework.graphql.execution.ErrorType;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,34 +17,33 @@ import org.springframework.stereotype.Component;
 public class DomainRuleStrategy implements FailureStrategy {
 
     /**
-     * Reports whether this strategy speaks for a failure.
+     * Returns the failure this strategy speaks for.
      *
-     * @param failure the failure that reached the edge
-     * @return true when it is a rule refusing
+     * @return the rule refusing
      */
     @Override
-    public boolean handles(Throwable failure) {
-        return failure instanceof DomainRuleException;
+    public Class<? extends Throwable> failure() {
+        return DomainRuleException.class;
     }
 
     /**
-     * Returns the code a client branches on.
+     * Returns how the framework reports this kind of failure.
      *
-     * @return RULE_VIOLATION
+     * @return BAD_REQUEST
      */
     @Override
-    public ErrorCode code() {
-        return ErrorCode.RULE_VIOLATION;
+    public ErrorType classification() {
+        return ErrorType.BAD_REQUEST;
     }
 
     /**
-     * Returns what this failure carries beyond the four every error has.
+     * Returns what this failure carries beyond the three every error has.
      *
-     * @param failure the failure that reached the edge
+     * @param thrown the failure that reached the edge
      * @return the rule that refused
      */
     @Override
-    public Map<String, Object> details(Throwable failure) {
-        return Map.of("rule", ((DomainRuleException) failure).code());
+    public Map<String, Object> details(Throwable thrown) {
+        return Map.of("rule", ((DomainRuleException) thrown).code());
     }
 }
