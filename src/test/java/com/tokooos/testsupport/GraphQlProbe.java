@@ -5,6 +5,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Map;
 
 /**
  * Asks the running application a question, with nothing in between.
@@ -45,11 +46,26 @@ public final class GraphQlProbe {
      * @return the response, headers included
      */
     public static HttpResponse<String> query(int port, String query) {
-        HttpRequest request = HttpRequest
+        return carrying(port, query, Map.of());
+    }
+
+    /**
+     * Asks a question with headers of the caller's own.
+     *
+     * @param port where the application is listening
+     * @param query the question, as a client would write it
+     * @param headers what the caller sends alongside it
+     * @return the response, headers included
+     */
+    public static HttpResponse<String> carrying(int port, String query, Map<String, String> headers) {
+        HttpRequest.Builder building = HttpRequest
                 .newBuilder(URI.create("http://localhost:" + port + "/graphql"))
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString("{\"query\": \"" + query.replace("\"", "\\\"") + "\"}"))
-                .build();
+                .POST(HttpRequest.BodyPublishers.ofString("{\"query\": \"" + query.replace("\"", "\\\"") + "\"}"));
+
+        headers.forEach(building::header);
+
+        HttpRequest request = building.build();
 
         try {
             return CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
