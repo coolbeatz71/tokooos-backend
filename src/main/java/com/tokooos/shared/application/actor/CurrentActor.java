@@ -58,7 +58,7 @@ public interface CurrentActor {
      * to a bundle that will be renamed or split, while a permission is the thing
      * the code actually needs.
      *
-     * @param permission the capability being checked, such as content.publish
+     * @param permission the capability being checked, such as a dotted capability name
      * @return true when the caller holds it
      */
     boolean hasPermission(String permission);
