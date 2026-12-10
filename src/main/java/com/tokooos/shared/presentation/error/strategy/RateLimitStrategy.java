@@ -1,9 +1,10 @@
 package com.tokooos.shared.presentation.error.strategy;
 
 import com.tokooos.shared.application.failure.RateLimitExceededException;
-import com.tokooos.shared.presentation.error.ErrorCode;
+import com.tokooos.shared.application.failure.message.SharedFailureMessage;
 import com.tokooos.shared.presentation.error.FailureStrategy;
 import java.util.Map;
+import org.springframework.graphql.execution.ErrorType;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,34 +18,63 @@ import org.springframework.stereotype.Component;
 public class RateLimitStrategy implements FailureStrategy {
 
     /**
-     * Reports whether this strategy speaks for a failure.
-     *
-     * @param failure the failure that reached the edge
-     * @return true when it is a drained bucket
+     * What a person reads, in the language they asked for.
      */
-    @Override
-    public boolean handles(Throwable failure) {
-        return failure instanceof RateLimitExceededException;
+    private final SharedFailureMessage wording;
+
+    /**
+     * Creates the strategy over the wording it hands out.
+     *
+     * @param wording what a person reads
+     */
+    public RateLimitStrategy(SharedFailureMessage wording) {
+        this.wording = wording;
     }
 
     /**
-     * Returns the code a client branches on.
+     * Returns the failure this strategy speaks for.
      *
-     * @return RATE_LIMITED
+     * @return the drained bucket
      */
     @Override
-    public ErrorCode code() {
-        return ErrorCode.RATE_LIMITED;
+    public Class<? extends Throwable> failure() {
+        return RateLimitExceededException.class;
     }
 
     /**
-     * Returns what this failure carries beyond the four every error has.
+     * Returns how the framework reports this kind of failure.
      *
-     * @param failure the failure that reached the edge
+     * @return BAD_REQUEST
+     */
+    @Override
+    public ErrorType classification() {
+        return ErrorType.BAD_REQUEST;
+    }
+
+    /**
+     * Returns what a person reads, which never names the bucket.
+     *
+     * <p>
+     * The failure's own message names which limit was reached, which is a
+     * fact about how this server is configured rather than something the
+     * caller can act on. It stays on the failure for the log.
+     *
+     * @param thrown the failure that reached the edge
+     * @return a sentence saying when to come back
+     */
+    @Override
+    public String message(Throwable thrown) {
+        return wording.tooManyAttempts(((RateLimitExceededException) thrown).retryAfter().toSeconds());
+    }
+
+    /**
+     * Returns what this failure carries beyond the three every error has.
+     *
+     * @param thrown the failure that reached the edge
      * @return how many seconds to wait
      */
     @Override
-    public Map<String, Object> details(Throwable failure) {
-        return Map.of("retryAfterSeconds", ((RateLimitExceededException) failure).retryAfter().toSeconds());
+    public Map<String, Object> details(Throwable thrown) {
+        return Map.of("retryAfterSeconds", ((RateLimitExceededException) thrown).retryAfter().toSeconds());
     }
 }
