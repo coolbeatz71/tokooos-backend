@@ -127,3 +127,6 @@ nbproject
 
 # Account names
 coolbeatz
+configprops
+heapdump
+threaddump
