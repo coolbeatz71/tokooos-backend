@@ -45,6 +45,10 @@ type Query {
     probePage(size: Int!): ProbeConnection!
     fine: String
     identifier: UUID
+    echoIdentifier(id: UUID!): UUID
+    echoMoment(at: DateTime!): DateTime
+    echoDay(on: Date!): Date
+    breaking: String
     moment: DateTime
     day: Date
     root: Node
