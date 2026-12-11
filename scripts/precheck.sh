@@ -116,4 +116,11 @@ if [ "$SKIP_DEPS" = false ]; then
     fi
 fi
 
+# Evidence this ran and passed, which verify-gate.sh reads rather than taking
+# anybody's word for it. A failed run leaves the old marker stale on purpose.
+if [ "$FAILED" -eq 0 ] && [ "$MODE" = "all" ] && [ "$SKIP_DEPS" = false ]; then
+    mkdir -p target
+    date +%s > target/precheck-passed
+fi
+
 exit $FAILED
