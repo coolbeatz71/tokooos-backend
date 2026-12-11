@@ -78,13 +78,13 @@ class SecurityContextActorTest {
     @Test
     void keepsRolesAndCapabilitiesApart() {
         UUID member = UUID.randomUUID();
-        signIn(member.toString(), "ROLE_EDITOR", "content.publish");
+        signIn(member.toString(), "ROLE_EDITOR", "a.capability");
 
         assertThat(actor.isAuthenticated()).isTrue();
         assertThat(actor.memberId()).contains(member);
         assertThat(actor.roles()).containsExactly("EDITOR");
-        assertThat(actor.permissions()).containsExactly("content.publish");
-        assertThat(actor.hasPermission("content.publish")).isTrue();
+        assertThat(actor.permissions()).containsExactly("a.capability");
+        assertThat(actor.hasPermission("a.capability")).isTrue();
         assertThat(actor.hasPermission("content.withdraw")).isFalse();
     }
 
