@@ -67,9 +67,6 @@ class SharedRepositoryIT extends IntegrationTestBase {
     }
 
     /**
-     * Confirms a rule written in the domain reaches the database.
-     */
-    /**
      * Confirms the existence guard refuses without reading the row.
      *
      * <p>
@@ -94,6 +91,9 @@ class SharedRepositoryIT extends IntegrationTestBase {
         assertThatCode(() -> probes.existsByIdOrThrow(saved.id())).doesNotThrowAnyException();
     }
 
+    /**
+     * Confirms a rule written in the domain reaches the database.
+     */
     @Test
     void runsADomainRuleAsAQuery() {
         String label = unique();
