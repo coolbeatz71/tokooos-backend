@@ -50,7 +50,8 @@ class CorrelationIdTest {
             "   ",
             "not-a-reference",
             "1-1-1-1-1",
-            "0000000000000000000000000000000000000000000000000000000000000000"})
+            "0000000000000000000000000000000000000000000000000000000000000000",
+            "zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz"})
     void replacesAnythingThatIsNotOneOfItsOwn(String invented) {
         String reference = CorrelationId.accepted(invented);
 
