@@ -216,6 +216,23 @@ class FailureErrorResolverIT extends WebIntegrationTestBase {
     }
 
     /**
+     * Confirms a break the application named itself is told as any other.
+     *
+     * <p>
+     * Its own message names a provider and an account. A client that could
+     * tell this apart from a failure nobody classified could read the set of
+     * things that go wrong inside the server by provoking them one at a time.
+     */
+    @Test
+    void tellsABreakItNamedItselfNoDifferentlyFromOneItDidNot() {
+        assertThat(codeFor("breaking")).isEqualTo("InternalServerException");
+        assertThat(messageOf(ask("breaking")))
+                .doesNotContain("deliberately")
+                .doesNotContain("beneath")
+                .isEqualTo(messageOf(ask("unclassified")));
+    }
+
+    /**
      * Confirms the reference on the error is the one the request carried.
      *
      * <p>
