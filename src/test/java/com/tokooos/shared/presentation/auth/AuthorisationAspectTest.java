@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import com.tokooos.shared.application.actor.CurrentActor;
 import com.tokooos.shared.application.failure.AuthenticationException;
 import com.tokooos.shared.application.failure.AuthorizationException;
+import com.tokooos.testsupport.Wording;
 import java.util.Set;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.junit.jupiter.api.Test;
@@ -33,7 +34,7 @@ class AuthorisationAspectTest {
     /**
      * The aspect under test.
      */
-    private final AuthorisationAspect aspect = new AuthorisationAspect(actor);
+    private final AuthorisationAspect aspect = new AuthorisationAspect(actor, Wording.fromTheBundles());
 
     /**
      * The work behind the field, which must not run when the caller is refused.
