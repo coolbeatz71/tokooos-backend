@@ -4,6 +4,7 @@ import com.tokooos.shared.application.failure.AuthenticationException;
 import com.tokooos.shared.application.failure.AuthorizationException;
 import com.tokooos.shared.application.failure.BadRequestException;
 import com.tokooos.shared.application.failure.ConflictException;
+import com.tokooos.shared.application.failure.InternalServerException;
 import com.tokooos.shared.application.failure.NotFoundException;
 import com.tokooos.shared.application.failure.RateLimitExceededException;
 import com.tokooos.shared.application.paging.Cursor;
@@ -259,6 +260,54 @@ public class FailureProbe {
     @QueryMapping
     public String fine() {
         return "ok";
+    }
+
+    /**
+     * Answers with whatever identifier it was sent, so the inbound form can be read.
+     *
+     * <p>
+     * The half of the wire contract a serialising field cannot reach: what a
+     * client sends has to be read back into the type the server expects, and
+     * a field that only writes never exercises it.
+     *
+     * @param id the identifier the client sent
+     * @return the same identifier
+     */
+    @QueryMapping
+    public UUID echoIdentifier(@Argument UUID id) {
+        return id;
+    }
+
+    /**
+     * Answers with whatever moment it was sent, so the inbound form can be read.
+     *
+     * @param at the moment the client sent
+     * @return the same moment
+     */
+    @QueryMapping
+    public Instant echoMoment(@Argument Instant at) {
+        return at;
+    }
+
+    /**
+     * Answers with whatever date it was sent, so the inbound form can be read.
+     *
+     * @param on the date the client sent
+     * @return the same date
+     */
+    @QueryMapping
+    public LocalDate echoDay(@Argument LocalDate on) {
+        return on;
+    }
+
+    /**
+     * Fails in a way the application names itself, rather than one it did not expect.
+     *
+     * @return never
+     */
+    @QueryMapping
+    public String breaking() {
+        throw new InternalServerException("the probe broke deliberately");
     }
 
     /**
