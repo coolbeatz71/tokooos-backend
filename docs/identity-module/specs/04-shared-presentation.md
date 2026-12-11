@@ -175,7 +175,7 @@ grew to depend on their absence:
 
 ## Acceptance
 
-- [ ] Integration test per error code: the mapping produces the documented
+- [x] Integration test per error code: the mapping produces the documented
       code and carries nothing more.
 - [x] Integration test: an unhandled exception yields
       `InternalServerException`, a correlation identifier, and no message
@@ -206,4 +206,4 @@ to prevent.
 - [ ] `code-reviewer` findings resolved, or recorded here with the reason
 - [ ] The matching line in [00-index.md](00-index.md) ticked
 
-**Verdict:** **partial** — both suites, the architecture gate and `precheck --all` are green and the duplicate and validation mappings now hold, but a domain rule still reaches the client as an unlocalised developer sentence, the duplicate deliberately names no constraint where acceptance still asks for one, sign-in parity has nothing to test yet, and SonarQube and CodeQL have no data for this ref.
+**Verdict:** **partial** — both suites are green and nothing is skipped (179 unit, 80 integration), `precheck --all` and the architecture gate pass, every documented error code now has an integration test, and a domain rule reaches the client in its own module's words rather than the line kept for the log; but `ValidationStrategy.fieldOf` strips a path segment nothing in this application ever produces and the new unit test asserting it mirrors the implementation, the "every language" claim in `LocalesTest` and `SharedFailureMessageTest` survives a deleted locale bundle, the duplicate deliberately names no constraint where acceptance still asks for one, sign-in parity has nothing to test yet, and SonarQube and CodeQL have no data for this ref.
