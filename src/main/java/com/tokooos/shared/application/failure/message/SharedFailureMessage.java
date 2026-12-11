@@ -1,5 +1,6 @@
 package com.tokooos.shared.application.failure.message;
 
+import java.util.List;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
@@ -35,6 +36,16 @@ public class SharedFailureMessage {
      * their names.
      */
     private static final String SUBJECT = "subject.";
+
+    /**
+     * Names the sentence a rule code resolves to, when a module has worded it.
+     *
+     * <p>
+     * Unprefixed by the shared tier for the same reason a subject is: a rule
+     * belongs to the module whose domain raised it, and this knows none of
+     * their names.
+     */
+    private static final String RULE = "rule.";
 
     /**
      * What a subject nobody has worded is called.
@@ -131,6 +142,25 @@ public class SharedFailureMessage {
      */
     public String notAllowed() {
         return say(SHARED + "not-allowed");
+    }
+
+    /**
+     * Returns what a person reads when a rule in the domain refused.
+     *
+     * <p>
+     * The domain raises a stable code and no words, because it cannot know
+     * the caller's language. Each module words its own codes, so a code this
+     * one cannot word falls back rather than handing back the sentence the
+     * failure carries for the log.
+     *
+     * @param code the stable identifier of the rule that refused
+     * @param arguments positional context, in the order the code documents
+     * @return the rule's own sentence, or a general one when nothing words it
+     */
+    public String rule(String code, List<String> arguments) {
+        String worded = wording.getMessage(RULE + code, arguments.toArray(), null, LocaleContextHolder.getLocale());
+
+        return worded == null ? say(SHARED + "rule-refused") : worded;
     }
 
     /**
