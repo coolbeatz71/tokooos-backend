@@ -146,11 +146,11 @@ class TwoLevelCacheIT extends IntegrationTestBase {
     @Test
     void answersAColdInstanceFromTheSharedLevel() {
         String key = key();
-        here.get(key, Set.class, LIFETIME, () -> Set.of("content.read", "content.publish"));
+        here.get(key, Set.class, LIFETIME, () -> Set.of("first.capability", "second.capability"));
 
         Set<?> restored = elsewhere.get(key, Set.class, LIFETIME, TwoLevelCacheIT::refuseSet);
 
-        assertThat(restored).isEqualTo(Set.of("content.read", "content.publish"));
+        assertThat(restored).isEqualTo(Set.of("first.capability", "second.capability"));
     }
 
     /**
