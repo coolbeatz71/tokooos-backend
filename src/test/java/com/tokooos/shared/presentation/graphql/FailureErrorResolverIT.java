@@ -33,14 +33,14 @@ class FailureErrorResolverIT extends WebIntegrationTestBase {
      */
     @Test
     void tellsTheClientWhichKindOfFailureItWas() {
-        assertThat(codeFor("missing")).isEqualTo("NOT_FOUND");
-        assertThat(codeFor("conflicting")).isEqualTo("CONFLICT");
-        assertThat(codeFor("badInput")).isEqualTo("BAD_REQUEST");
-        assertThat(codeFor("unauthenticated")).isEqualTo("UNAUTHENTICATED");
-        assertThat(codeFor("forbidden")).isEqualTo("FORBIDDEN");
-        assertThat(codeFor("throttled")).isEqualTo("RATE_LIMITED");
-        assertThat(codeFor("ruleRefused")).isEqualTo("RULE_VIOLATION");
-        assertThat(codeFor("unclassified")).isEqualTo("INTERNAL");
+        assertThat(codeFor("missing")).isEqualTo("NotFoundException");
+        assertThat(codeFor("conflicting")).isEqualTo("ConflictException");
+        assertThat(codeFor("badInput")).isEqualTo("BadRequestException");
+        assertThat(codeFor("unauthenticated")).isEqualTo("AuthenticationException");
+        assertThat(codeFor("forbidden")).isEqualTo("AuthorizationException");
+        assertThat(codeFor("throttled")).isEqualTo("RateLimitExceededException");
+        assertThat(codeFor("ruleRefused")).isEqualTo("DomainRuleException");
+        assertThat(codeFor("unclassified")).isEqualTo("InternalServerException");
     }
 
     /**
@@ -51,8 +51,7 @@ class FailureErrorResolverIT extends WebIntegrationTestBase {
         assertThat(text("conflicting", "constraint")).isEqualTo("email_unique");
         assertThat(text("badInput", "field")).isEqualTo("cursor");
         assertThat(number("throttled", "retryAfterSeconds")).isEqualTo(30);
-        assertThat(text("ruleRefused", "rule")).isEqualTo("identity.member.email-already-used");
-        assertThat(text("missing", "subject")).isEqualTo("Member");
+        assertThat(text("ruleRefused", "rule")).isEqualTo("example.rule.refused");
     }
 
     /**
@@ -77,21 +76,79 @@ class FailureErrorResolverIT extends WebIntegrationTestBase {
     }
 
     /**
-     * Confirms a value the database already held arrives as a conflict.
+     * Confirms a value the database already held arrives as a bare conflict.
      *
      * <p>
      * Nothing catches the refusal on the way up. It is raised when the work
      * is written, long after the handler returned, and is recognised here by
-     * its state rather than by anything in its message.
+     * its state rather than by anything in its message. What the constraint
+     * is called stays behind: it names a table and a column.
      */
     @Test
-    void tellsTheClientWhichValueWasAlreadyTaken() {
-        assertThat(codeFor("duplicating")).isEqualTo("CONFLICT");
-        assertThat(text("duplicating", "constraint")).isEqualTo("uq_audit_probe_label");
+    void reportsADuplicateAsAConflictAndNamesNothingElse() {
+        assertThat(codeFor("duplicating")).isEqualTo("ConflictException");
+        assertThat(extensions("duplicating")).containsOnlyKeys("code", "traceId", "timestamp", "classification");
     }
 
     /**
-     * Confirms a failure nobody classified describes nothing about the server.
+     * Confirms a duplicate never hands back what the database said.
+     *
+     * <p>
+     * The failure raised when a write is refused carries the whole
+     * statement: the table, its columns, the constraint and the value that
+     * collided. Passing that on describes the schema to whoever provoked it,
+     * and provoking it is as easy as registering twice.
+     */
+    @Test
+    void neverRepeatsWhatTheDatabaseSaidAboutADuplicate() {
+        String message = JsonPath.parse(ask("duplicating").body()).read("$.errors[0].message", String.class);
+
+        assertThat(message)
+                .doesNotContain("insert into")
+                .doesNotContain("audit_probe")
+                .doesNotContain("uq_audit_probe_label")
+                .doesNotContain("taken-twice");
+    }
+
+    /**
+     * Confirms refused input arrives as a bad request, naming each input.
+     *
+     * <p>
+     * Driven through the real validator, so what is read back was decided by
+     * the same path a slice's own command would take.
+     */
+    @Test
+    void namesEachInputTheValidatorRefused() {
+        String answer = GraphQlProbe.query(port, "{ validating(label: \"\") }").body();
+
+        assertThat(JsonPath.parse(answer).read("$.errors[0].extensions.code", String.class))
+                .isEqualTo("BadRequestException");
+        assertThat(JsonPath.parse(answer).read("$.errors[0].extensions.fields.label", String.class)).isNotBlank();
+    }
+
+    /**
+     * Confirms a refusal does not repeat what the validator said internally.
+     *
+     * <p>
+     * The library's own summary strings every refusal together and names the
+     * method and parameter it was checking, which is a shape the client did
+     * not send.
+     */
+    @Test
+    void doesNotRepeatHowTheValidatorDescribesItself() {
+        String answer = GraphQlProbe.query(port, "{ validating(label: \"\") }").body();
+        String message = JsonPath.parse(answer).read("$.errors[0].message", String.class);
+
+        assertThat(message).doesNotContain("handle.").doesNotContain("ProbeCommand");
+    }
+
+    /**
+     * Confirms a failure nobody classified is reported as one kind of thing.
+     *
+     * <p>
+     * The name of whatever actually broke is a piece of the inside of the
+     * server, so every failure a client can do nothing about arrives under
+     * the same name and is told apart only by its reference.
      *
      * <p>
      * The cause names a column that does not exist. Passing that on hands a
@@ -103,8 +160,59 @@ class FailureErrorResolverIT extends WebIntegrationTestBase {
         HttpResponse<String> response = ask("unclassified");
         String message = JsonPath.parse(response.body()).read("$.errors[0].message");
 
-        assertThat(message).doesNotContain("secret_column").doesNotContain("IllegalState");
-        assertThat(message).isEqualTo("Something went wrong. The reference below identifies this incident.");
+        assertThat(message).doesNotContain("secret_column").doesNotContain("IllegalState").isNotBlank();
+    }
+
+    /**
+     * Confirms a client is answered in the language it asked for.
+     *
+     * <p>
+     * Negotiated from the request alone, so a visitor who has signed in
+     * nowhere still reads their own language. Driven over a real request
+     * because a field runs on a thread that never saw it, and the language
+     * has to be carried there with everything else the request knew.
+     */
+    @Test
+    void answersInTheLanguageTheClientAskedFor() {
+        String english = messageOf(askIn("en", "unclassified"));
+        String french = messageOf(askIn("fr", "unclassified"));
+
+        assertThat(english).isNotBlank().isNotEqualTo(french);
+        assertThat(french).isNotBlank();
+    }
+
+    /**
+     * Confirms a language this product does not speak falls back to its own.
+     *
+     * <p>
+     * To the language this product serves by default, never to whichever one
+     * the host happens to be configured for, which would make the answer
+     * depend on where the instance runs.
+     */
+    @Test
+    void fallsBackToItsOwnDefaultForALanguageItDoesNotSpeak() {
+        assertThat(messageOf(askIn("de", "unclassified"))).isEqualTo(messageOf(askIn("fr", "unclassified")));
+    }
+
+    /**
+     * Asks for a field in one language.
+     *
+     * @param language what the client asks to read
+     * @param field the field to ask for
+     * @return the response
+     */
+    private HttpResponse<String> askIn(String language, String field) {
+        return GraphQlProbe.carrying(port, "{ " + field + " }", Map.of("Accept-Language", language));
+    }
+
+    /**
+     * Reads the sentence a person would be shown.
+     *
+     * @param response what the server answered
+     * @return the message on the first error
+     */
+    private static String messageOf(HttpResponse<String> response) {
+        return JsonPath.parse(response.body()).read("$.errors[0].message", String.class);
     }
 
     /**
