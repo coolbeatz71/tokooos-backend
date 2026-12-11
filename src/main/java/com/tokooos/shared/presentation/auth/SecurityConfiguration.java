@@ -33,11 +33,18 @@ public class SecurityConfiguration {
      * carried on the request, so there is nothing to keep between requests and
      * nothing for a cross site request to borrow.
      *
+     * <p>
+     * Cross site request forgery protection is off because the attack it
+     * prevents needs ambient authority: a credential a browser attaches on
+     * its own, which is a cookie or a session. Neither exists here, and the
+     * day either is introduced this decision has to be made again.
+     *
      * @param http the chain being built
      * @return the chain
      * @throws Exception when the chain cannot be built
      */
     @Bean
+    @SuppressWarnings("java:S4502")
     SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
