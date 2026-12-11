@@ -177,13 +177,13 @@ grew to depend on their absence:
 
 - [ ] Integration test per error code: the mapping produces the documented
       code and carries nothing more.
-- [ ] Integration test: an unhandled exception yields
+- [x] Integration test: an unhandled exception yields
       `InternalServerException`, a correlation identifier, and no message
       from the cause.
 - [ ] Integration test: sign-in with an unknown email and with a wrong
       password return byte-identical errors.
-- [ ] Contract test: `DateTime` serialises as ISO 8601 with offset.
-- [ ] Integration test: a query past the depth limit is rejected.
+- [x] Contract test: `DateTime` serialises as ISO 8601 with offset.
+- [x] Integration test: a query past the depth limit is rejected.
 - [ ] Integration test: a duplicate value surfaces as `CONFLICT` naming the
       constraint, not as a driver exception. The recognition is spec 03's;
       the mapping is this tier's, because the violation is raised at flush,
@@ -199,11 +199,11 @@ to prevent.
 - [ ] Every acceptance item above passes
 - [x] `./mvnw verify` green: both suites, nothing skipped
 - [x] Architecture gate green, and a deliberate violation still fails it
-- [ ] `./scripts/precheck.sh --all` green: format, CRAP, dependencies
+- [x] `./scripts/precheck.sh --all` green: format, CRAP, dependencies
 - [x] CRAP: no method over threshold in the files this spec touched
 - [ ] SonarQube: quality gate passed on new code
 - [ ] CodeQL: no new alert on the branch
 - [ ] `code-reviewer` findings resolved, or recorded here with the reason
 - [ ] The matching line in [00-index.md](00-index.md) ticked
 
-**Verdict:** **partial** — the tier is built and both suites are green, but a duplicate's driver message reaches the client, validation failures are unmapped, and SonarQube and CodeQL have no data for this ref.
+**Verdict:** **partial** — both suites, the architecture gate and `precheck --all` are green and the duplicate and validation mappings now hold, but a domain rule still reaches the client as an unlocalised developer sentence, the duplicate deliberately names no constraint where acceptance still asks for one, sign-in parity has nothing to test yet, and SonarQube and CodeQL have no data for this ref.
