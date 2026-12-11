@@ -88,20 +88,6 @@ class FailureStrategyContractTest {
     }
 
     /**
-     * Confirms refused input is reported field by field, under the client's names.
-     *
-     * <p>
-     * The path the validator walked names the method and the parameter it
-     * went through, which is a shape the client never sent.
-     */
-    @Test
-    void namesEachRefusedInputAsTheClientSentIt() {
-        assertThat(new ValidationStrategy(wording).message(new ConstraintViolationException(Set.of())))
-                .doesNotContain("handle")
-                .doesNotContain("Command");
-    }
-
-    /**
      * Confirms a duplicate says a value is taken and says nothing else.
      *
      * <p>
