@@ -233,6 +233,57 @@ class FailureErrorResolverIT extends WebIntegrationTestBase {
     }
 
     /**
+     * Confirms a miss nothing structured keeps the words it was raised with.
+     *
+     * <p>
+     * The structured misses are worded at the edge from the kind of thing
+     * they name. One written at a call site has no kind to word, so the
+     * sentence a slice chose is the only one there is.
+     */
+    @Test
+    void keepsTheWordsOfAMissNothingStructured() {
+        assertThat(codeFor("missingUnstructured")).isEqualTo("NotFoundException");
+        assertThat(messageOf(ask("missingUnstructured"))).isEqualTo("That page no longer exists.");
+    }
+
+    /**
+     * Confirms a page marker the client invented is refused, not acted on.
+     *
+     * <p>
+     * The marker is opaque and unauthenticated. One that cannot be read is
+     * refused for being unreadable, and the refusal says nothing about what
+     * a real one is made of.
+     */
+    @Test
+    void refusesAPageMarkerThisServerNeverIssued() {
+        String answer = GraphQlProbe
+                .query(port, "{ probePage(size: 2, after: \"not-a-marker\") { pageInfo { endCursor } } }")
+                .body();
+
+        assertThat(JsonPath.parse(answer).read("$.errors[0].extensions.code", String.class))
+                .isEqualTo("BadRequestException");
+        assertThat(JsonPath.parse(answer).read("$.errors[0].message", String.class))
+                .doesNotContain("Base64")
+                .doesNotContain("createdAt");
+    }
+
+    /**
+     * Confirms a rule refusal reaches a client as words, not as its own code.
+     *
+     * <p>
+     * The failure carries the line it was built with, which names the code
+     * and was written for the log. A client reads the sentence and branches
+     * on the code carried beside it.
+     */
+    @Test
+    void wordsARuleRefusalForThePersonReadingIt() {
+        assertThat(messageOf(ask("ruleRefused")))
+                .isNotBlank()
+                .doesNotContain("example.rule.refused")
+                .doesNotContain("Domain rule violated");
+    }
+
+    /**
      * Confirms the reference on the error is the one the request carried.
      *
      * <p>
