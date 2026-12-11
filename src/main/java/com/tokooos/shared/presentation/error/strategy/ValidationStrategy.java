@@ -107,17 +107,14 @@ public class ValidationStrategy implements FailureStrategy {
      * Names the input a refusal belongs to.
      *
      * <p>
-     * The last segment of the path only. The rest names the method and the
-     * parameter the validator walked through to reach it, which is a shape
-     * the client did not send and cannot act on.
+     * The validator's path, whole. A command is validated as one object, so
+     * the path is the input's own name, and a nested one keeps its dots so a
+     * form can find the box it belongs to.
      *
      * @param violation one refusal
      * @return the input's name
      */
     private static String fieldOf(ConstraintViolation<?> violation) {
-        String path = violation.getPropertyPath().toString();
-        int lastSegment = path.lastIndexOf('.');
-
-        return lastSegment < 0 ? path : path.substring(lastSegment + 1);
+        return violation.getPropertyPath().toString();
     }
 }
