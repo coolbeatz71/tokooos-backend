@@ -3,6 +3,7 @@ package com.tokooos.shared.infrastructure.audit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tokooos.shared.kernel.AuditActor;
+import com.tokooos.shared.presentation.http.CorrelationId;
 import com.tokooos.testsupport.AuditProbe;
 import com.tokooos.testsupport.AuditProbeRepository;
 import com.tokooos.testsupport.IntegrationTestBase;
@@ -13,10 +14,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.context.request.RequestContextHolder;
 
 /**
  * Drives a real save and reads back what nobody wrote.
@@ -69,13 +70,13 @@ class AuditingIT extends IntegrationTestBase {
      * visitor who simply has not signed in.
      *
      * <p>
-     * The request is cleared first because the test harness binds one of its
-     * own to the thread. Without that, this test runs in exactly the
-     * situation it claims to be testing the absence of.
+     * The reference is cleared first because a thread that has served a
+     * request may still carry one. Without that, this test runs in exactly
+     * the situation it claims to be testing the absence of.
      */
     @Test
     void recordsWorkWithNoRequestBehindItAsTheSystem() {
-        RequestContextHolder.resetRequestAttributes();
+        MDC.remove(CorrelationId.KEY);
 
         AuditProbe saved = probes.saveAndFlush(new AuditProbe(UUID.randomUUID(), label()));
 
