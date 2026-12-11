@@ -1,6 +1,7 @@
 package com.tokooos.shared.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.tokooos.shared.application.failure.NotFoundException;
@@ -68,6 +69,31 @@ class SharedRepositoryIT extends IntegrationTestBase {
     /**
      * Confirms a rule written in the domain reaches the database.
      */
+    /**
+     * Confirms the existence guard refuses without reading the row.
+     *
+     * <p>
+     * It is the guard a slice uses when the thing has to be there but is
+     * never looked at, so it must refuse on the same terms as the one that
+     * loads: the same failure, naming the same kind of thing.
+     */
+    @Test
+    void refusesAnIdentityThatMatchesNoRow() {
+        assertThatThrownBy(() -> probes.existsByIdOrThrow(UUID.fromString("00000000-0000-0000-0000-00000000dead")))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessageContaining("AuditProbe");
+    }
+
+    /**
+     * Confirms the existence guard lets a row that is there pass.
+     */
+    @Test
+    void acceptsAnIdentityThatMatchesARow() {
+        AuditProbe saved = probes.saveAndFlush(new AuditProbe(UUID.randomUUID(), unique()));
+
+        assertThatCode(() -> probes.existsByIdOrThrow(saved.id())).doesNotThrowAnyException();
+    }
+
     @Test
     void runsADomainRuleAsAQuery() {
         String label = unique();
