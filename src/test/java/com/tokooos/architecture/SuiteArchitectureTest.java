@@ -43,6 +43,7 @@ class SuiteArchitectureTest {
             .should()
             .dependOnClassesThat()
             .resideInAnyPackage("org.springframework.boot.test..",
+                    "org.springframework.test.context..",
                     "org.testcontainers..",
                     "org.springframework.data.repository..",
                     "org.springframework.data.jpa.repository..")
