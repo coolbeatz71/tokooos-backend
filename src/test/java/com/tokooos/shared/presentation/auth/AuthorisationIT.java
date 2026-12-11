@@ -35,7 +35,7 @@ class AuthorisationIT extends WebIntegrationTestBase {
      */
     @Test
     void refusesAVisitorAtAFieldMarkedForMembers() {
-        assertThat(codeFor("membersOnly")).isEqualTo("UNAUTHENTICATED");
+        assertThat(codeFor("membersOnly")).isEqualTo("AuthenticationException");
     }
 
     /**
@@ -48,7 +48,7 @@ class AuthorisationIT extends WebIntegrationTestBase {
      */
     @Test
     void refusesAVisitorAtAFieldMarkedForARole() {
-        assertThat(codeFor("editorsOnly")).isEqualTo("UNAUTHENTICATED");
+        assertThat(codeFor("editorsOnly")).isEqualTo("AuthenticationException");
     }
 
     /**
