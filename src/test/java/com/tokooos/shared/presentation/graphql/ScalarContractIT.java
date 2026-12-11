@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.jayway.jsonpath.JsonPath;
 import com.tokooos.testsupport.GraphQlProbe;
 import com.tokooos.testsupport.WebIntegrationTestBase;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
@@ -53,6 +54,61 @@ class ScalarContractIT extends WebIntegrationTestBase {
     }
 
     /**
+     * Confirms each type is read back from a literal the client wrote.
+     *
+     * <p>
+     * The half of the contract a serialising field cannot reach. A client
+     * sends these as arguments, and a server that writes them correctly but
+     * cannot read them back refuses every request that carries one.
+     */
+    @Test
+    void readsEachTypeBackFromWhatAClientSent() {
+        assertThat(echo("echoIdentifier(id: \"3f2504e0-4f89-41d3-9a0c-0305e82c3301\")", "echoIdentifier"))
+                .isEqualTo("3f2504e0-4f89-41d3-9a0c-0305e82c3301");
+        assertThat(echo("echoMoment(at: \"2026-03-04T05:06:07Z\")", "echoMoment")).isEqualTo("2026-03-04T05:06:07Z");
+        assertThat(echo("echoDay(on: \"2026-03-04\")", "echoDay")).isEqualTo("2026-03-04");
+    }
+
+    /**
+     * Confirms each type is read back from a value sent beside the query.
+     *
+     * <p>
+     * A variable travels as JSON and a literal travels inside the query, and
+     * the server reads them through different halves of the same coercion.
+     * A client library sends variables, so this is the common path.
+     */
+    @Test
+    void readsEachTypeBackFromAValueSentBesideTheQuery() {
+        assertThat(withVariable("echoIdentifier", "id", "UUID", "3f2504e0-4f89-41d3-9a0c-0305e82c3301"))
+                .isEqualTo("3f2504e0-4f89-41d3-9a0c-0305e82c3301");
+        assertThat(withVariable("echoMoment", "at", "DateTime", "2026-03-04T05:06:07Z"))
+                .isEqualTo("2026-03-04T05:06:07Z");
+        assertThat(withVariable("echoDay", "on", "Date", "2026-03-04")).isEqualTo("2026-03-04");
+    }
+
+    /**
+     * Confirms a value this server cannot read is refused, not guessed at.
+     */
+    @Test
+    void refusesAValueItCannotRead() {
+        assertThat(GraphQlProbe.query(port, "{ echoIdentifier(id: \"not-an-identifier\") }").body()).contains("errors");
+    }
+
+    /**
+     * Confirms a value written as something other than text is refused.
+     *
+     * <p>
+     * Each of these three travels as text. A client sending a number has
+     * either hand written the query or changed library, and guessing at what
+     * it meant would accept a second shape in a contract that allows one.
+     */
+    @Test
+    void refusesAValueThatWasNotWrittenAsText() {
+        assertThat(GraphQlProbe.query(port, "{ echoIdentifier(id: 42) }").body()).contains("errors");
+        assertThat(GraphQlProbe.query(port, "{ echoDay(on: true) }").body()).contains("errors");
+    }
+
+    /**
      * Reads one field's value as the client would receive it.
      *
      * @param field the field to ask for
@@ -60,5 +116,35 @@ class ScalarContractIT extends WebIntegrationTestBase {
      */
     private String read(String field) {
         return JsonPath.parse(GraphQlProbe.field(port, field).body()).read("$.data." + field, String.class);
+    }
+
+    /**
+     * Sends one field with its argument written into the query.
+     *
+     * @param call the field and its argument, as a client would write them
+     * @param field the field's name, for reading the answer back
+     * @return the value the server answered with
+     */
+    private String echo(String call, String field) {
+        return JsonPath
+                .parse(GraphQlProbe.query(port, "{ " + call + " }").body())
+                .read("$.data." + field, String.class);
+    }
+
+    /**
+     * Sends one field with its argument carried beside the query.
+     *
+     * @param field the field to ask for
+     * @param argument the argument's name
+     * @param type the argument's declared type
+     * @param value the value to send
+     * @return the value the server answered with
+     */
+    private String withVariable(String field, String argument, String type, String value) {
+        String query = "query Probe($v: " + type + "!) { " + field + "(" + argument + ": $v) }";
+
+        return JsonPath
+                .parse(GraphQlProbe.asking(port, query, Map.of("v", value)).body())
+                .read("$.data." + field, String.class);
     }
 }
