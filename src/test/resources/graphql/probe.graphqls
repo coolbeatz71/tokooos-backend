@@ -42,7 +42,8 @@ type Query {
     membersOnly: String
     editorsOnly: String
     validating(label: String!): String
-    probePage(size: Int!): ProbeConnection!
+    probePage(size: Int!, after: String): ProbeConnection!
+    missingUnstructured: String
     fine: String
     identifier: UUID
     echoIdentifier(id: UUID!): UUID
