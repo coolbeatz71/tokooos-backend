@@ -130,3 +130,5 @@ coolbeatz
 configprops
 heapdump
 threaddump
+awaitility
+Awaitility
