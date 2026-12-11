@@ -60,7 +60,8 @@ class CorrelationIdIT extends WebIntegrationTestBase {
             "not-a-reference",
             "1-1-1-1-1",
             "../../etc/passwd",
-            "00000000-0000-0000-0000-000000000000-and-more"})
+            "00000000-0000-0000-0000-000000000000-and-more",
+            "zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz"})
     void refusesAReferenceTheCallerInvented(String invented) {
         HttpResponse<String> response = askCarrying(invented);
         String issued = response.headers().firstValue(CorrelationId.HEADER).orElseThrow();
