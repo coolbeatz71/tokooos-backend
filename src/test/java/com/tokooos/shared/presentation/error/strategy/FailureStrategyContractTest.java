@@ -127,7 +127,6 @@ class FailureStrategyContractTest {
         assertThat(new RateLimitStrategy(wording)
                 .details(new RateLimitExceededException("sign-in", Duration.ofSeconds(30))))
                 .containsEntry("retryAfterSeconds", 30L);
-        assertThat(new DomainRuleStrategy().details(new DomainRuleException(A_RULE))).containsEntry("rule", A_RULE);
     }
 
     /**
@@ -199,6 +198,58 @@ class FailureStrategyContractTest {
         assertThat(breaks.handles(thrown)).isTrue();
         assertThat(breaks.message(thrown)).isNotBlank().doesNotContain("502").doesNotContain("acct_1");
         assertThat(breaks.code()).isEqualTo("InternalServerException");
+    }
+
+    /**
+     * Confirms a rule nobody has worded still reads as a sentence.
+     *
+     * <p>
+     * The failure carries a code and the line it was built with, and that
+     * line names the code and was written for the log. A module words its
+     * own codes, so one this tier cannot word falls back rather than
+     * handing the log's line to a person.
+     */
+    @Test
+    void wordsARuleRefusalWithoutHandingBackTheLogsLine() {
+        String said = new DomainRuleStrategy(wording).message(new DomainRuleException(A_RULE));
+
+        assertThat(said).isNotBlank().doesNotContain(A_RULE).doesNotContain("Domain rule violated");
+    }
+
+    /**
+     * Confirms the code a client branches on survives whatever the wording does.
+     */
+    @Test
+    void carriesTheRuleCodeWhateverItsWordingTurnsOutToBe() {
+        assertThat(new DomainRuleStrategy(wording).details(new DomainRuleException(A_RULE)))
+                .containsEntry("rule", A_RULE);
+    }
+
+    /**
+     * Confirms a module's own wording is what a client reads.
+     *
+     * <p>
+     * This is the half that matters once modules exist: the shared tier
+     * words no rule of its own, so the fallback passing proves only that
+     * nothing blew up. A module adds a bundle and its sentence is used.
+     */
+    @Test
+    void readsTheSentenceTheRulesOwnModuleWrote() {
+        SharedFailureMessage moduleToo = Wording.fromTheBundlesAndAModules();
+
+        assertThat(new DomainRuleStrategy(moduleToo).message(new DomainRuleException(A_RULE)))
+                .isEqualTo("That probe rule refused, and said so in its own words.");
+    }
+
+    /**
+     * Confirms a module's own label for a kind of thing is what a client reads.
+     */
+    @Test
+    void readsTheLabelTheSubjectsOwnModuleWrote() {
+        SharedFailureMessage moduleToo = Wording.fromTheBundlesAndAModules();
+
+        assertThat(new NotFoundStrategy(moduleToo).message(new NotFoundException("Sprocket", 1)))
+                .contains("the probe's own kind of thing");
     }
 
     /**
