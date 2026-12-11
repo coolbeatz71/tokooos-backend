@@ -134,15 +134,6 @@ public class SharedFailureMessage {
     }
 
     /**
-     * Returns what a person reads when the page marker they sent is unreadable.
-     *
-     * @return a sentence about the marker
-     */
-    public String unreadableCursor() {
-        return say(SHARED + "unreadable-cursor");
-    }
-
-    /**
      * Returns the worded label a subject is described by.
      *
      * @param subject the kind of thing that was missing
