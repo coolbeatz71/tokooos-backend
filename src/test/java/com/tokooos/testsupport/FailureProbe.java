@@ -195,23 +195,29 @@ public class FailureProbe {
     }
 
     /**
+     * Fails with a miss nothing structured, worded where it was raised.
+     *
+     * @return never
+     */
+    @QueryMapping
+    public String missingUnstructured() {
+        throw new NotFoundException("That page no longer exists.");
+    }
+
+    /**
      * Answers with a page of rows, in the shape every list takes.
      *
-     * <p>
-     * The rows are mapped to their labels before they go out, which is what
-     * every slice does: an entity handed to a client is read after its
-     * transaction closed and publishes the shape of a table.
-     *
      * @param size how many rows to ask for
+     * @param after the marker the client is continuing from, if any
      * @return the page
      */
     @QueryMapping
-    public Connection<String> probePage(@Argument int size) {
+    public Connection<String> probePage(@Argument int size, @Argument String after) {
         for (int index = 0; index < 3; index++) {
             probes.saveAndFlush(new AuditProbe(UUID.randomUUID(), "page-" + UUID.randomUUID()));
         }
 
-        CursorPage<AuditProbe> page = probes.pageAfter(everything(), null, size);
+        CursorPage<AuditProbe> page = probes.pageAfter(everything(), after == null ? null : Cursor.of(after), size);
 
         return Connection.from(page, AuditProbe::label, probe -> Cursor.pointingAt(probe).encoded());
     }
