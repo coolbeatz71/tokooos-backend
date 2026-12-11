@@ -6,6 +6,7 @@ import com.tokooos.shared.application.failure.AuthenticationException;
 import com.tokooos.shared.application.failure.AuthorizationException;
 import com.tokooos.shared.application.failure.BadRequestException;
 import com.tokooos.shared.application.failure.ConflictException;
+import com.tokooos.shared.application.failure.InternalServerException;
 import com.tokooos.shared.application.failure.NotFoundException;
 import com.tokooos.shared.application.failure.RateLimitExceededException;
 import com.tokooos.shared.application.failure.message.SharedFailureMessage;
@@ -164,6 +165,54 @@ class FailureStrategyContractTest {
                 .doesNotContain("ada@example.test")
                 .doesNotContain("email");
         assertThat(misses.details(new NotFoundException("Member", missing))).isEmpty();
+    }
+
+    /**
+     * Confirms a miss written at the call site keeps the words it was given.
+     *
+     * <p>
+     * Nothing structured it, so there is no kind of thing to word. The
+     * sentence a slice wrote is the only one there is.
+     */
+    @Test
+    void keepsAMissThatNothingStructured() {
+        assertThat(new NotFoundStrategy(wording).message(new NotFoundException("That page no longer exists.")))
+                .isEqualTo("That page no longer exists.");
+    }
+
+    /**
+     * Confirms a kind of thing nobody has worded still reads as something.
+     *
+     * <p>
+     * Each module words its own, so the shared tier knows none of them. A
+     * subject it cannot word falls back rather than handing back the name of
+     * a class.
+     */
+    @Test
+    void wordsAKindOfThingNoModuleHasNamedYet() {
+        String said = new NotFoundStrategy(wording).message(new NotFoundException("Sprocket", 1));
+
+        assertThat(said).isNotBlank().doesNotContain("Sprocket");
+    }
+
+    /**
+     * Confirms a break the application named itself says no more than any other.
+     *
+     * <p>
+     * Its own message was written for whoever reads the log. A client gets
+     * the same sentence it gets for a failure nobody classified, so the two
+     * cannot be told apart from outside.
+     */
+    @Test
+    void saysNothingAboutABreakTheApplicationNamedItself() {
+        InternalServerStrategy breaks = new InternalServerStrategy(wording);
+        Throwable thrown = new InternalServerException(
+                "the provider answered 502 for acct_1",
+                new IllegalStateException());
+
+        assertThat(breaks.handles(thrown)).isTrue();
+        assertThat(breaks.message(thrown)).isNotBlank().doesNotContain("502").doesNotContain("acct_1");
+        assertThat(breaks.code()).isEqualTo("InternalServerException");
     }
 
     /**
