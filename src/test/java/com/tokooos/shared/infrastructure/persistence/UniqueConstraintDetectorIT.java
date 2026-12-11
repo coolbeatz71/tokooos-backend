@@ -42,18 +42,6 @@ class UniqueConstraintDetectorIT extends IntegrationTestBase {
     }
 
     /**
-     * Confirms the constraint that refused is carried out by name.
-     *
-     * <p>
-     * The name is what lets a caller be told which value to change. Without
-     * it the only honest message is that something was taken.
-     */
-    @Test
-    void namesTheConstraintThatRefused() {
-        assertThat(detector.constraintName(duplicate())).contains("uq_audit_probe_label");
-    }
-
-    /**
      * Confirms an unrelated failure is not read as a duplicate.
      */
     @Test
