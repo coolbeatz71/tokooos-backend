@@ -41,6 +41,7 @@ type Query {
     recording: String
     membersOnly: String
     editorsOnly: String
+    validating(label: String!): String
     probePage(size: Int!): ProbeConnection!
     fine: String
     identifier: UUID
