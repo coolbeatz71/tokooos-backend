@@ -88,10 +88,17 @@ class ScalarContractIT extends WebIntegrationTestBase {
 
     /**
      * Confirms a value this server cannot read is refused, not guessed at.
+     *
+     * <p>
+     * The same field is asked once with a value it accepts, so a refusal
+     * caused by the field not existing cannot pass for a refusal caused by
+     * the value.
      */
     @Test
     void refusesAValueItCannotRead() {
-        assertThat(GraphQlProbe.query(port, "{ echoIdentifier(id: \"not-an-identifier\") }").body()).contains("errors");
+        assertThat(echo("echoIdentifier(id: \"3f2504e0-4f89-41d3-9a0c-0305e82c3301\")", "echoIdentifier"))
+                .isEqualTo("3f2504e0-4f89-41d3-9a0c-0305e82c3301");
+        assertThat(answerTo("{ echoIdentifier(id: \"not-an-identifier\") }")).isNull();
     }
 
     /**
@@ -104,8 +111,8 @@ class ScalarContractIT extends WebIntegrationTestBase {
      */
     @Test
     void refusesAValueThatWasNotWrittenAsText() {
-        assertThat(GraphQlProbe.query(port, "{ echoIdentifier(id: 42) }").body()).contains("errors");
-        assertThat(GraphQlProbe.query(port, "{ echoDay(on: true) }").body()).contains("errors");
+        assertThat(answerTo("{ echoIdentifier(id: 42) }")).isNull();
+        assertThat(answerTo("{ echoDay(on: true) }")).isNull();
     }
 
     /**
@@ -116,6 +123,21 @@ class ScalarContractIT extends WebIntegrationTestBase {
      */
     private String read(String field) {
         return JsonPath.parse(GraphQlProbe.field(port, field).body()).read("$.data." + field, String.class);
+    }
+
+    /**
+     * Returns what a query answered with, which is nothing when it was refused.
+     *
+     * @param query the question, as a client would write it
+     * @return the data the server answered with, or null when it answered none
+     */
+    @SuppressWarnings("unchecked")
+    private Object answerTo(String query) {
+        Map<String, Object> document = JsonPath.parse(GraphQlProbe.query(port, query).body()).read("$");
+
+        assertThat(document).containsKey("errors");
+
+        return document.get("data");
     }
 
     /**
