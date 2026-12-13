@@ -1,0 +1,21 @@
+# The services this product runs on. Everything local lives in the override
+# file beside it, so this one stays the same in every environment.
+
+services:
+    postgres:
+        image: postgres:18-alpine
+    redis:
+        image: redis:8-alpine
+    api:
+        image: tokooos-api:latest
+        build:
+            context: .
+            dockerfile: Dockerfile
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+
+volumes:
+    tokooos_postgres:

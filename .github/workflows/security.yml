@@ -1,0 +1,149 @@
+# CodeQL and Trivy. Both publish SARIF to code scanning, so findings land in the
+# Security tab rather than being re-reported here.
+#
+# Gated on Tests completing: a change whose suites are red gets its test failures
+# reported first, not buried under scanner output.
+
+name: Security
+on:
+    workflow_run:
+        workflows: [Tests]
+        types: [completed]
+
+permissions:
+    contents: read
+
+env:
+    JAVA_VERSION: '25'
+
+jobs:
+    # workflow_run runs on the default branch, so the pull request is looked up.
+    context:
+        name: Resolve PR context
+        runs-on: ubuntu-latest
+        if: >-
+            github.event.workflow_run.conclusion == 'success' &&
+            github.event.workflow_run.event == 'pull_request'
+        outputs:
+            pr: ${{ steps.pr.outputs.number }}
+            sha: ${{ github.event.workflow_run.head_sha }}
+            ref: ${{ steps.pr.outputs.ref }}
+        steps:
+            - name: Find the pull request
+              id: pr
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  number=$(gh pr list \
+                    --repo "${{ github.repository }}" \
+                    --head "${{ github.event.workflow_run.head_branch }}" \
+                    --state open --json number --jq '.[0].number // empty')
+                  echo "number=${number}" >> "$GITHUB_OUTPUT"
+
+                  # The API wants a full ref; a bare SHA reads as no findings.
+                  if [ -n "$number" ]; then
+                    echo "ref=refs/pull/${number}/merge" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "ref=refs/heads/${{ github.event.workflow_run.head_branch }}" >> "$GITHUB_OUTPUT"
+                  fi
+
+    codeql:
+        name: CodeQL
+        runs-on: ubuntu-latest
+        needs: [context]
+        permissions:
+            contents: read
+            security-events: write
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.context.outputs.sha }}
+
+            - name: Setup Java
+              uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: ${{ env.JAVA_VERSION }}
+                  cache: maven
+
+            - name: Initialise CodeQL
+              uses: github/codeql-action/init@v3
+              with:
+                  languages: java-kotlin
+                  queries: security-and-quality
+                  config-file: ./.github/codeql/codeql-config.yml
+
+            # maven.test.skip keeps test sources out of the database; skipTests does not.
+            - name: Build
+              run: ./mvnw -B -Dmaven.test.skip=true -Dspotless.check.skip=true package
+
+            - name: Analyse
+              uses: github/codeql-action/analyze@v3
+              with:
+                  category: /language:java-kotlin
+
+    trivy:
+        name: Trivy
+        runs-on: ubuntu-latest
+        needs: [context]
+        permissions:
+            contents: read
+            security-events: write
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.context.outputs.sha }}
+
+            - name: Setup Java
+              uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: ${{ env.JAVA_VERSION }}
+                  cache: maven
+
+            # Scanning the build catches a vulnerable transitive the image would hide.
+            - name: Build the jar
+              run: ./mvnw -B -Dmaven.test.skip=true -Dspotless.check.skip=true package
+
+            - name: Scan dependencies
+              uses: aquasecurity/trivy-action@v0.36.0
+              with:
+                  scan-type: fs
+                  scan-ref: .
+                  format: sarif
+                  output: trivy-deps.sarif
+                  severity: HIGH,CRITICAL
+                  limit-severities-for-sarif: true
+                  ignore-unfixed: true
+
+            - name: Scan the Dockerfile and manifests
+              uses: aquasecurity/trivy-action@v0.36.0
+              with:
+                  scan-type: config
+                  scan-ref: .
+                  format: sarif
+                  output: trivy-config.sarif
+                  severity: HIGH,CRITICAL
+                  limit-severities-for-sarif: true
+
+            - name: Publish dependency findings
+              uses: github/codeql-action/upload-sarif@v3
+              if: always()
+              with:
+                  sarif_file: trivy-deps.sarif
+                  category: trivy-deps
+
+            - name: Publish configuration findings
+              uses: github/codeql-action/upload-sarif@v3
+              if: always()
+              with:
+                  sarif_file: trivy-config.sarif
+                  category: trivy-config
+
+            - name: Upload SARIF for downstream tooling
+              uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: trivy-sarif
+                  path: trivy-*.sarif
+                  retention-days: 30

@@ -1,0 +1,21 @@
+{
+    "version": "0.2",
+    "language": "en,en-GB",
+    "dictionaryDefinitions": [
+        {
+            "name": "backend-words",
+            "path": ".cspell-words.txt",
+            "addWords": true
+        }
+    ],
+    "dictionaries": ["backend-words"],
+    "enableFiletypes": ["properties", "sql"],
+    "ignorePaths": [
+        "**/target/**",
+        "**/mvnw",
+        "**/mvnw.cmd",
+        "**/.mvn/**",
+        "**/.cspell-words.txt",
+        "**/*.lock"
+    ]
+}

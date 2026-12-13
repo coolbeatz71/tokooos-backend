@@ -1,0 +1,72 @@
+{
+    "$schema": "https://json.schemastore.org/claude-code-settings.json",
+    "permissions": {
+        "allow": [
+            "Bash(./mvnw:*)",
+            "Bash(git status:*)",
+            "Bash(git diff:*)",
+            "Bash(git log:*)",
+            "Bash(git show:*)",
+            "Bash(git add:*)",
+            "Bash(docker compose:*)",
+            "Read",
+            "Grep",
+            "Glob",
+            "Bash(./scripts/precheck.sh:*)",
+            "Bash(python3 scripts/crap-gate.py:*)",
+            "Bash(./scripts/ci-findings.sh:*)",
+            "Bash(trivy:*)",
+            "Bash(gh api:*)"
+        ],
+        "deny": [
+            "Bash(git push)",
+            "Bash(git push *)",
+            "Bash(git push:*)",
+            "Bash(gh pr create:*)",
+            "Bash(gh release:*)",
+            "Bash(mvn:*)",
+            "Read(./.env)",
+            "Read(./.env.*)",
+            "Read(**/.env)",
+            "Read(**/*.p12)",
+            "Read(**/*.jks)",
+            "Read(**/*secret*)"
+        ]
+    },
+    "hooks": {
+        "PreToolUse": [
+            {
+                "matcher": "Bash",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-bash.sh",
+                        "timeout": 10
+                    },
+                    {
+                        "type": "command",
+                        "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/precheck-hook.sh commit",
+                        "timeout": 120
+                    }
+                ]
+            }
+        ],
+        "PostToolUse": [
+            {
+                "matcher": "Write|Edit",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-java.sh",
+                        "timeout": 15
+                    },
+                    {
+                        "type": "command",
+                        "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/precheck-hook.sh edit",
+                        "timeout": 60
+                    }
+                ]
+            }
+        ]
+    }
+}

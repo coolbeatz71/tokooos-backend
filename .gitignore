@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local analysis output
+/crap/
+
+# Local secrets
+.env
+.env.*
+!.env.template
