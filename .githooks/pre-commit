@@ -39,6 +39,16 @@ if ! printf '%s\n' "$FILES" | grep -q '\.java$'; then
     exit 0
 fi
 
+# The agent's write hook misses a file written by a script, so this check runs
+# where every change passes regardless of how it was made.
+COLLAPSED=$(printf '%s\n' "$FILES" | grep '\.java$' | xargs grep -l '/\*\*.*\*/' 2>/dev/null || true)
+if [ -n "$COLLAPSED" ]; then
+    printf '%s\n' "${RED}Javadoc collapsed onto one line:${NC}"
+    printf '%s\n' "$COLLAPSED" | sed 's/^/  /'
+    printf '%s\n' "${YELLOW}Always the multiline block form, however short.${NC}"
+    exit 1
+fi
+
 ./mvnw -B -q spotless:apply || exit 1
 
 # spotless:apply rewrites files in place, so anything it touched has to be

@@ -136,7 +136,7 @@ jobs:
             # Only a breach in a file this change touches blocks it.
             - name: Gate on CRAP
               run: |
-                  python3 scripts/crap-gate.py target/crap/crap-report.json \
+                  bash scripts/crap-gate.sh target/crap/crap-report.json \
                     --changed changed-src.txt
 
             - name: Upload the CRAP report

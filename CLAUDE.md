@@ -70,7 +70,10 @@ content/internal/application/article/admin/publisharticle/
 8. Nothing is created by `ddl-auto`. Flyway owns the schema, forward only.
 9. Four spaces, never tabs, in every file a person edits, whatever the
    language. `./mvnw spotless:apply` does it for Java.
-10. Every type, method, field and constant carries a Javadoc block saying
+10. A test states what edit to `src/main` would make it fail. One that
+    only fails if its own call is deleted is not written, whatever a
+    coverage report says.
+11. Every type, method, field and constant carries a Javadoc block saying
     what it is or does, in two or three lines. It describes the code and
     addresses nobody: no "we", no "you", no history, no AI. Inline
     comments are rare, one line, and state a rule the code cannot.
@@ -157,7 +160,7 @@ Three analysers, each answering a different question.
 | **Trivy** | Is a dependency or the image vulnerable | High and critical with a published fix |
 
 CRAP is `complexity^2 * (1 - coverage)^3 + complexity`, computed by the
-`crap-java` Maven plugin and gated by `scripts/crap-gate.py`. The split is
+`crap-java` Maven plugin and gated by `scripts/crap-gate.sh`. The split is
 deliberate: the plugin fails on any breach anywhere, which would block
 whoever next touches a file that was already bad, so the gate decides what
 actually stops a change.
@@ -177,6 +180,11 @@ no coverage already breaches it.
 Both suites record to their own data file and `verify` merges them into one
 report. Never gate on a single suite: a method reached only through a real
 request reads as untested and invents a breach.
+
+`./scripts/coverage-comment.sh` builds the coverage comment a pull request
+carries, reading both suites' JaCoCo reports and listing what each one alone
+leaves uncovered. Codecov's own comment is off, because a merged view cannot
+show that difference.
 
 `./scripts/ci-findings.sh` reads back what CodeQL, Sonar and Trivy found in
 the last CI run, because neither CodeQL nor Sonar can run locally. The

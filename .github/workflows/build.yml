@@ -1,0 +1,53 @@
+# Compilation and formatting, kept apart from the suites so a build failure reports
+# as itself rather than as a test run that never started. The jar is built with the
+# tests skipped because tests.yml owns them.
+
+name: Build
+on:
+    push:
+        branches: [main, develop]
+    pull_request:
+        branches: [main, develop]
+
+permissions:
+    contents: read
+
+env:
+    JAVA_VERSION: '25'
+
+jobs:
+    build:
+        name: Build
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Setup Java
+              uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: ${{ env.JAVA_VERSION }}
+                  cache: maven
+
+            # Separate from the package step, so a resolution failure is not read as a compile error.
+            - name: Resolve dependencies
+              run: ./mvnw -B -ntp dependency:go-offline
+
+            - name: Build
+              run: ./mvnw -B -ntp -DskipTests package
+
+    format:
+        name: Format
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Setup Java
+              uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: ${{ env.JAVA_VERSION }}
+                  cache: maven
+
+            - name: Check formatting
+              run: ./mvnw -B -ntp spotless:check

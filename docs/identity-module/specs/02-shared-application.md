@@ -78,6 +78,11 @@ Rules:
 - **Nothing above the domain invents a rule failure.** A handler throwing
   `DomainRuleException` is a rule written in the wrong layer; it belongs on
   the aggregate.
+- **A failure's message is written by its constructor, not at the call
+  site.** `NotFoundException` takes the subject and the key and words the
+  message itself, so the same miss reads the same way everywhere. A message
+  composed by each caller drifts, and the drift is invisible until a client
+  matches on it.
 
 ## Paging
 
@@ -95,6 +100,10 @@ Rules:
   costs.
 - **The cursor always tie-breaks on the identifier.** Rows with equal sort
   keys otherwise repeat or vanish between pages.
+- The cursor is **opaque, not authenticated**. A forged one moves a reader
+  to another position in a list they already see, so it is refused for being
+  unreadable rather than for being unauthentic. Signing it would buy nothing
+  while adding a secret to rotate.
 - The page size is capped server-side. The validator is not the last line.
 - Identity uses cursor paging for a member's own sessions and offset paging
   for the admin member list.
@@ -106,14 +115,27 @@ request.
 
 ```java
 public interface CurrentActor {
-    Optional<UUID> userId();
+    Optional<UUID> memberId();
     Set<String> roles();
+    Set<String> permissions();
+    boolean hasPermission(String permission);
     boolean isAuthenticated();
+    boolean hasRequestContext();
 }
 ```
 
-An empty `userId` is a normal case, not an error: anonymous visitors can
+An empty `memberId` is a normal case, not an error: anonymous visitors can
 read. A handler never touches the request, and no handler parses a token.
+
+Two of these are easy to get wrong:
+
+| Member | Why it exists |
+| --- | --- |
+| `hasPermission` | Authorisation asks about a capability, never a role name. A role is a bundle that gets renamed and split; a permission is what the code needs |
+| `hasRequestContext` | False inside a scheduled job, a startup runner or a migration. Without it an unauthenticated visitor and a background job are indistinguishable, because neither has a member, and the auditing listener cannot tell `ANONYMOUS` from `SYSTEM` |
+
+The edge implements `hasRequestContext` from the framework's request holder,
+which carries nothing outside a request.
 
 ## Clock
 
@@ -161,7 +183,7 @@ Identity needs four, detailed in spec 10: database, security, mail, web.
       aspect records no argument values.
 - [ ] Unit test: the cursor encodes and decodes with the identifier
       tie-break, and rejects a cursor it did not produce.
-- [ ] Architecture test: nothing under `shared.application` imports a
+- [x] Architecture test: nothing under `shared.application` imports a
       Spring Data type or anything from `..infrastructure..`.
 - [ ] Architecture test: every `CommandHandler` implementation is
       `@Transactional` and every `QueryHandler` is read-only.
@@ -174,8 +196,8 @@ ticked from reading rather than running is the failure this section exists
 to prevent.
 
 - [ ] Every acceptance item above passes
-- [ ] `./mvnw verify` green: both suites, nothing skipped
-- [ ] Architecture gate green, and a deliberate violation still fails it
+- [x] `./mvnw verify` green: both suites, nothing skipped
+- [x] Architecture gate green, and a deliberate violation still fails it
 - [ ] `./scripts/precheck.sh --all` green: format, CRAP, dependencies
 - [ ] CRAP: no method over threshold in the files this spec touched
 - [ ] SonarQube: quality gate passed on new code
@@ -183,4 +205,4 @@ to prevent.
 - [ ] `code-reviewer` findings resolved, or recorded here with the reason
 - [ ] The matching line in [00-index.md](00-index.md) ticked
 
-**Verdict:** _not started_
+**Verdict:** partial — the aspects are untested and uncovered, and the cursor accepts one it did not issue

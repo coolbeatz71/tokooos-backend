@@ -47,7 +47,18 @@ from the clock and the `CurrentActor` port. Application code never assigns
 them; a handler that does is a defect.
 
 Because the actor comes through the same port the application uses, a
-scheduled job records `SYSTEM` rather than a null nobody can interpret.
+scheduled job records `SYSTEM` rather than a null nobody can interpret. The
+listener resolves it in one place, in this order:
+
+| Condition | Written |
+| --- | --- |
+| A member is signed in | That member's identifier |
+| No member, but a request is in flight | `ANONYMOUS` |
+| No request at all | `SYSTEM` |
+
+The middle row is what `hasRequestContext` on the actor port exists for.
+Without it the first and third rows are indistinguishable, because neither
+has a member.
 
 ## Soft deletion
 

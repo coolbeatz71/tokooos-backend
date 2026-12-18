@@ -76,6 +76,19 @@ mistake costs.
 - Does a new list field assert a query count?
 - Does every new branch have a unit test, including the early return?
 
+**Tests that prove nothing**
+
+For each new test, name the edit to `src/main` that would make it fail. If
+the only answer is deleting the line it calls, it is theatre and the
+finding is the test itself, not a missing one. The shapes to refuse are
+listed in `.claude/rules/testing.md`: a value asserted against what the
+constructor was handed, an `isInstanceOf` the compiler enforces, a JDK
+behaviour, a limit repeated as a literal instead of read from the code.
+
+**A test added because a coverage report showed a gap is a finding, not a
+fix.** Never tick a coverage box that was reached that way: say which
+tests were theatre, and that the honest coverage is lower.
+
 **Structure and style**
 
 - A broken module or layer boundary, a shared type naming a module

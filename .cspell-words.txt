@@ -6,6 +6,10 @@ inheritdoc
 
 # Tooling and libraries
 aquasecurity
+archunit
+aspectj
+assertj
+carryforward
 cleanthat
 diffplug
 marocchino
@@ -20,6 +24,8 @@ Modulith
 projectlombok
 springframework
 temurin
+tngtech
+zaxxer
 Typesense
 unnecessaryimport
 webmvc

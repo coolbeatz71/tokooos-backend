@@ -30,6 +30,18 @@ silence, because the two then drift.
 
 ## Shape
 
+**Always the multiline block form. Never collapse a block onto one line,
+however short it is.** A one line `/** ... */` is the single most common
+drift away from this file, and it reads as a different style sitting beside
+every other block.
+
+```java
+/**
+ * The dotted, stable identifier of the rule that refused the operation.
+ */
+private final String code;
+```
+
 A block opens with **one summary line**, then a blank comment line, then a
 `<p>` paragraph that adds what the summary could not carry. The `<p>` tag
 sits on its own line, which is what the formatter produces.

@@ -102,6 +102,47 @@ connection string in a properties file. One container is shared by the
 whole suite rather than started per class, because start-up dominates the
 run time.
 
+## A test that cannot fail is worse than no test
+
+**Before writing any test, answer in one sentence: what change to
+`src/main` would make this fail?** If the only answer is "deleting the line
+it calls", the test proves nothing and must not be written. It costs a
+file, a name, a review and a run, and it buys a number.
+
+Worse, it is actively harmful: it reports a class as covered, so the next
+reader believes its behaviour is pinned when nothing is pinned at all.
+
+The failures to recognise, all of which have been written in this
+repository and removed again:
+
+| Shape | Why it is theatre |
+| --- | --- |
+| `assertThat(new X("m")).hasMessage("m")` on a type that only calls `super(message)` | Asserts that the language works |
+| `assertThat(failure).isInstanceOf(RuntimeException.class)` | Asserts an `extends` clause the compiler already enforces |
+| `assertThat(Enum.valueOf("A")).isEqualTo(Enum.A)` | Asserts the JDK |
+| `assertThat(values()).containsExactly(A, B)` | Pins an order nothing depends on, and fails when a legitimate third value is added |
+| A limit repeated in the test (`isLessThanOrEqualTo(64)`) | Narrowing the real limit leaves the test green. Read the limit from the code instead |
+| A getter asserted to return what its constructor was handed, alone in its own test | Only earns its place when a sibling could be returned by mistake |
+
+**The number is never the reason.** Reaching for a test because a report
+shows a gap is how every row above got written. A class with no behaviour
+has nothing to unit test, and the honest answer is that it is covered when
+the code that uses it is tested.
+
+Three ways to turn a weak test into a real one, in order of preference:
+
+1. **Assert the contract, not the plumbing.** Not "the constructor stored
+   the message" but "no failure reaches the edge with a blank message, and
+   none of them names a package".
+2. **Read the constraint from the code.** Pull the column length off the
+   mapping annotation rather than repeating the number.
+3. **Prove the thing that could silently go wrong.** Not "an `and` of two
+   true rules is true" but "the right side is never asked once the left
+   side refused", which is what breaks when somebody writes `&` for `&&`.
+
+One parameterised test over a family beats one thin test per member. A new
+member joins the source method and inherits the rules.
+
 ## Coverage is a signal, not a target
 
 High unit coverage with near-zero integration coverage on the same class

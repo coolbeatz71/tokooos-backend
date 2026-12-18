@@ -45,7 +45,23 @@ constructs one.
 | `AuthorizationException` | `FORBIDDEN` | Nothing else |
 | `RateLimitExceededException` | `RATE_LIMITED` | When to retry |
 | `DomainRuleException` | `RULE_VIOLATION` | The stable rule code **and** the localised message |
-| Anything else | `INTERNAL` | A correlation identifier and nothing more |
+| Anything else | `INTERNAL` | Nothing beyond what every error carries |
+
+### What every error carries
+
+Four members on every error, whatever its code, not only on the ones
+nobody classified:
+
+| Member | Is | Why |
+| --- | --- | --- |
+| `code` | The failure's name, such as `NOT_FOUND` | What a client branches on. A message is prose and will be reworded |
+| `message` | The failure's own message | What a person reads |
+| `traceId` | The correlation identifier, matching the log | Support cannot ask for it only on the errors nobody classified |
+| `timestamp` | When the failure happened | A client report without one is unmatchable against a log |
+
+The split matters: the code is the contract and the message is not. A
+client that matches on message text breaks the first time somebody improves
+the wording, which is why the code exists.
 
 Three rules that are security requirements, not style:
 

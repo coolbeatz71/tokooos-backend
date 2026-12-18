@@ -13,7 +13,7 @@
             "Grep",
             "Glob",
             "Bash(./scripts/precheck.sh:*)",
-            "Bash(python3 scripts/crap-gate.py:*)",
+            "Bash(bash scripts/crap-gate.sh:*)",
             "Bash(./scripts/ci-findings.sh:*)",
             "Bash(trivy:*)",
             "Bash(gh api:*)"
