@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/coolbeatz71/tokooos-backend/compare/v1.0.0...v1.1.0) (2026-12-18)
+
+
+### Features
+
+* **shared:** build the kernel, domain and application tiers ([53e6079](https://github.com/coolbeatz71/tokooos-backend/commit/53e607905eb685bd409332f41980b8b15c69bf22))
+
 ## 1.0.0 (2026-12-13)
 
 

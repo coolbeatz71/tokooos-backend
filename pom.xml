@@ -9,7 +9,7 @@
     </parent>
     <groupId>com.tokooos</groupId>
     <artifactId>api</artifactId>
-    <version>1.0.1-SNAPSHOT</version>
+    <version>1.1.0</version>
     <packaging>jar</packaging>
     <name>api</name>
     <description>Tokooos backend API</description>
