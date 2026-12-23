@@ -115,9 +115,21 @@ spec 11.
 
 ## Unique constraint translation
 
-A database unique violation is caught at the persistence edge and turned
-into a `ConflictException` naming the constraint, so a duplicate email
-produces a typed failure rather than a driver exception reaching the edge.
+A database unique violation is recognised here and named here; it is turned
+into a `ConflictException` at the edge, in spec 04.
+
+The split is forced by when the failure happens. The provider does not
+refuse a duplicate when the repository is called; it refuses at flush, which
+is after the handler has returned. Catching it in the repository would mean
+flushing on every write to make it surface early, which costs a round trip
+per save to catch a case that is rare. The reference design reaches the same
+place from the other direction: its detector is a port and the mapping to a
+response lives in its exception strategies.
+
+So this tier owns a `UniqueConstraintDetector`: whether a failure was a
+duplicate, and which constraint refused. The name matters because it is what
+lets a caller be told which value to change rather than that something was
+taken.
 
 Identity needs three: the normalised email, the session token hash, and the
 role name.
@@ -166,14 +178,24 @@ resubmission.
 
 ## Acceptance
 
-- [ ] Integration test: a row written through a repository comes back with
+- [x] Integration test: a row written through a repository comes back with
       audit columns the test never set.
-- [ ] Integration test: a committed registration leaves exactly one
-      publication per listener; a handler that throws leaves none.
-- [ ] Integration test: the same event delivered twice is acted on once.
-- [ ] Integration test: a duplicate email surfaces as `ConflictException`,
-      not a driver exception.
-- [ ] Architecture test: every entity with a soft-delete column carries its
+- [ ] Integration test: a committed event leaves exactly one publication per
+      listener and is completed; an abandoned transaction leaves none. Proved
+      against a listener that exists only for the test, because what is under
+      test is the registry and the migration behind it, not what any
+      particular listener decides. Identity's own events are spec 05.
+- [ ] Integration test: a duplicate is recognised as a unique violation and
+      the constraint that refused is named.
+
+Two items that used to sit here have moved, and the reasons are recorded so
+the move is deliberate rather than quiet:
+
+| Was | Now | Why |
+| --- | --- | --- |
+| The same event delivered twice is acted on once | Spec 11 | Idempotency is a property of each listener, not of the registry. There is nothing in this tier to make idempotent |
+| A duplicate email surfaces as `ConflictException` | Spec 04 | This tier recognises and names the violation; turning it into a failure a client reads happens at the edge, for the reason given above |
+- [x] Architecture test: every entity with a soft-delete column carries its
       restriction annotation.
 
 ## Definition of done
@@ -184,13 +206,13 @@ ticked from reading rather than running is the failure this section exists
 to prevent.
 
 - [ ] Every acceptance item above passes
-- [ ] `./mvnw verify` green: both suites, nothing skipped
-- [ ] Architecture gate green, and a deliberate violation still fails it
+- [x] `./mvnw verify` green: both suites, nothing skipped
+- [x] Architecture gate green, and a deliberate violation still fails it
 - [ ] `./scripts/precheck.sh --all` green: format, CRAP, dependencies
-- [ ] CRAP: no method over threshold in the files this spec touched
+- [x] CRAP: no method over threshold in the files this spec touched
 - [ ] SonarQube: quality gate passed on new code
 - [ ] CodeQL: no new alert on the branch
 - [ ] `code-reviewer` findings resolved, or recorded here with the reason
 - [ ] The matching line in [00-index.md](00-index.md) ticked
 
-**Verdict:** _not started_
+**Verdict:** partial — tests, the proven architecture gate and CRAP are green, but the event-publication and `ConflictException` acceptance items have no test, and Sonar, CodeQL and the dependency scan produced no data for this branch.

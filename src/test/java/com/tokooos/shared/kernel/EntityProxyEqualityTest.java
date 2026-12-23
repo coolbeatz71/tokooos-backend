@@ -43,6 +43,24 @@ class EntityProxyEqualityTest {
     }
 
     /**
+     * Confirms an entity and its stand-in hash alike, as equality demands.
+     *
+     * <p>
+     * Equal objects must hash alike or a collection loses them. The stand-in
+     * is a generated subclass, so anything derived from the type would hash
+     * differently and break that in exactly the case the subclass exists for.
+     */
+    @Test
+    void hashesAStandInTheSameAsTheEntityItStandsFor() {
+        UUID id = UUID.randomUUID();
+
+        Entity member = new Member(id);
+        Entity standIn = new LazilyLoadedMember(id);
+
+        assertThat(standIn).hasSameHashCodeAs(member);
+    }
+
+    /**
      * Confirms two unrelated types are still told apart.
      */
     @Test

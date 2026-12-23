@@ -4,7 +4,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import java.time.Instant;
-import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -17,6 +16,11 @@ import java.util.UUID;
  */
 @MappedSuperclass
 public abstract class Entity {
+
+    /**
+     * What every entity hashes to, so proxying and persistence cannot change it.
+     */
+    private static final int CONSTANT_HASH = 31;
 
     /**
      * Assigned by the application, never by a database sequence.
@@ -100,6 +104,34 @@ public abstract class Entity {
     }
 
     /**
+     * Records who created this row and when.
+     *
+     * <p>
+     * Called by the auditing listener on the way to the database and by
+     * nothing else. An architecture test holds every other package to that,
+     * because a caller that stamps its own row writes a history nobody can
+     * trust afterwards.
+     *
+     * @param at when the row was created
+     * @param by the member identifier, or the name of the actor standing in
+     */
+    public void recordCreation(Instant at, String by) {
+        this.createdAt = at;
+        this.createdBy = by;
+    }
+
+    /**
+     * Records who last changed this row and when.
+     *
+     * @param at when the row changed
+     * @param by the member identifier, or the name of the actor standing in
+     */
+    public void recordChange(Instant at, String by) {
+        this.updatedAt = at;
+        this.updatedBy = by;
+    }
+
+    /**
      * Compares on identity alone, never on field values.
      *
      * <p>
@@ -113,7 +145,7 @@ public abstract class Entity {
      * @return true when both are the same type and carry the same identifier
      */
     @Override
-    public final boolean equals(Object other) {
+    public boolean equals(Object other) {
         if (this == other) {
             return true;
         }
@@ -128,17 +160,24 @@ public abstract class Entity {
     }
 
     /**
-     * Hashes on the type rather than the identifier.
+     * Hashes the same for every entity, on purpose.
      *
      * <p>
-     * The identifier is assigned at construction but a subclass may leave it null
-     * until persistence, and a hash that changes while the object sits in a set
-     * loses it. A constant per type is correct, if unselective.
+     * Neither the identifier nor the type can be used. The identifier may be
+     * null until persistence, and a hash that changes while the object sits in
+     * a set loses it. The type is worse: a lazily loaded association is a
+     * generated subclass, so an entity and its stand-in would hash differently
+     * while comparing equal, which breaks the contract in the one place it
+     * matters.
      *
-     * @return a hash stable for the life of the object
+     * <p>
+     * The cost is that entities in a hash collection all land in one bucket.
+     * Domain collections are small, and correctness is not negotiable.
+     *
+     * @return a hash stable for the life of the object and shared by all of them
      */
     @Override
-    public final int hashCode() {
-        return Objects.hash(getClass());
+    public int hashCode() {
+        return CONSTANT_HASH;
     }
 }

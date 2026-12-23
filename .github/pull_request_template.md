@@ -40,5 +40,8 @@ House style for this file:
   - bullets, never walls of prose
   - plain human wording, no filler and no marketing voice
   - no dash or em dash symbols anywhere in the text
+  - never hard wrap. One line per paragraph and one per bullet, however
+    long. GitHub wraps it to the reader's window, and a body wrapped at
+    eighty characters leaves half the width empty on every screen
   - say what changed, not how clever it was
 -->
