@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/coolbeatz71/tokooos-backend/compare/v1.1.0...v1.2.0) (2026-12-23)
+
+
+### Features
+
+* build the shared infrastructure tier ([b90a28f](https://github.com/coolbeatz71/tokooos-backend/commit/b90a28fca4fc8be85ec797864e68f2e4eab47d4d))
+
 ## [1.1.0](https://github.com/coolbeatz71/tokooos-backend/compare/v1.0.0...v1.1.0) (2026-12-18)
 
 
