@@ -35,17 +35,28 @@ com.tokooos.shared.presentation
 One place turns a thrown failure into a GraphQL error. No resolver
 constructs one.
 
+**The code is the failure's own name.** Not a second vocabulary invented
+beside the failures, which would be one more thing to keep in step and one
+more mapping somebody has to remember. A rename of a failure class is then a
+visible change to the contract rather than a silent one.
+
 | Thrown | Error code | Carries |
 | --- | --- | --- |
-| `NotFoundException` | `NOT_FOUND` | What kind of thing, never the query that found nothing |
-| `ConflictException` | `CONFLICT` | The constraint, by a name the client knows |
-| `BadRequestException` | `BAD_REQUEST` | The field and why |
-| Validation failure | `BAD_REQUEST` | Field-level entries, so a form can mark its own inputs |
-| `AuthenticationException` | `UNAUTHENTICATED` | Nothing else |
-| `AuthorizationException` | `FORBIDDEN` | Nothing else |
-| `RateLimitExceededException` | `RATE_LIMITED` | When to retry |
-| `DomainRuleException` | `RULE_VIOLATION` | The stable rule code **and** the localised message |
-| Anything else | `INTERNAL` | Nothing beyond what every error carries |
+| `NotFoundException` | `NotFoundException` | What kind of thing, never the query that found nothing |
+| `ConflictException` | `ConflictException` | The constraint, by a name the client knows |
+| A duplicate the database refused | `ConflictException` | The constraint. Reported as the conflict it is, never as the type the driver raised |
+| `BadRequestException` | `BadRequestException` | The field and why |
+| Validation failure | `BadRequestException` | Field-level entries, so a form can mark its own inputs |
+| `AuthenticationException` | `AuthenticationException` | Nothing else |
+| `AuthorizationException` | `AuthorizationException` | Nothing else |
+| `RateLimitExceededException` | `RateLimitExceededException` | When to retry |
+| `DomainRuleException` | `DomainRuleException` | The stable rule code **and** the localised message |
+| Anything else | `InternalServerException` | Nothing beyond what every error carries |
+
+The last row is the one that matters most: the name of whatever actually
+broke is a piece of the inside of the server, so everything a client can do
+nothing about arrives under one name and is told apart only by its
+reference.
 
 ### What every error carries
 
@@ -54,7 +65,7 @@ nobody classified:
 
 | Member | Is | Why |
 | --- | --- | --- |
-| `code` | The failure's name, such as `NOT_FOUND` | What a client branches on. A message is prose and will be reworded |
+| `code` | The failure's own name, such as `NotFoundException` | What a client branches on. A message is prose and will be reworded |
 | `message` | The failure's own message | What a person reads |
 | `traceId` | The correlation identifier, matching the log | Support cannot ask for it only on the errors nobody classified |
 | `timestamp` | When the failure happened | A client report without one is unmatchable against a log |
@@ -164,14 +175,15 @@ grew to depend on their absence:
 
 ## Acceptance
 
-- [ ] Integration test per error code: the mapping produces the documented
+- [x] Integration test per error code: the mapping produces the documented
       code and carries nothing more.
-- [ ] Integration test: an unhandled exception yields `INTERNAL`, a
-      correlation identifier, and no message from the cause.
+- [x] Integration test: an unhandled exception yields
+      `InternalServerException`, a correlation identifier, and no message
+      from the cause.
 - [ ] Integration test: sign-in with an unknown email and with a wrong
       password return byte-identical errors.
-- [ ] Contract test: `DateTime` serialises as ISO 8601 with offset.
-- [ ] Integration test: a query past the depth limit is rejected.
+- [x] Contract test: `DateTime` serialises as ISO 8601 with offset.
+- [x] Integration test: a query past the depth limit is rejected.
 - [ ] Integration test: a duplicate value surfaces as `CONFLICT` naming the
       constraint, not as a driver exception. The recognition is spec 03's;
       the mapping is this tier's, because the violation is raised at flush,
@@ -185,13 +197,13 @@ ticked from reading rather than running is the failure this section exists
 to prevent.
 
 - [ ] Every acceptance item above passes
-- [ ] `./mvnw verify` green: both suites, nothing skipped
-- [ ] Architecture gate green, and a deliberate violation still fails it
-- [ ] `./scripts/precheck.sh --all` green: format, CRAP, dependencies
-- [ ] CRAP: no method over threshold in the files this spec touched
+- [x] `./mvnw verify` green: both suites, nothing skipped
+- [x] Architecture gate green, and a deliberate violation still fails it
+- [x] `./scripts/precheck.sh --all` green: format, CRAP, dependencies
+- [x] CRAP: no method over threshold in the files this spec touched
 - [ ] SonarQube: quality gate passed on new code
 - [ ] CodeQL: no new alert on the branch
 - [ ] `code-reviewer` findings resolved, or recorded here with the reason
 - [ ] The matching line in [00-index.md](00-index.md) ticked
 
-**Verdict:** _not started_
+**Verdict:** **partial** — both suites are green and nothing is skipped (179 unit, 80 integration), `precheck --all` and the architecture gate pass, every documented error code now has an integration test, and a domain rule reaches the client in its own module's words rather than the line kept for the log; but `ValidationStrategy.fieldOf` strips a path segment nothing in this application ever produces and the new unit test asserting it mirrors the implementation, the "every language" claim in `LocalesTest` and `SharedFailureMessageTest` survives a deleted locale bundle, the duplicate deliberately names no constraint where acceptance still asks for one, sign-in parity has nothing to test yet, and SonarQube and CodeQL have no data for this ref.

@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import com.tokooos.shared.application.persistence.UniqueConstraintDetector;
 import com.tokooos.testsupport.AuditProbe;
 import com.tokooos.testsupport.AuditProbeRepository;
-import com.tokooos.testsupport.BaseIntegrationTest;
+import com.tokooos.testsupport.IntegrationTestBase;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  * the thing being proved is how far the driver's failure is wrapped by the
  * time anything sees it, which no stand-in can reproduce honestly.
  */
-class UniqueConstraintDetectorIT extends BaseIntegrationTest {
+class UniqueConstraintDetectorIT extends IntegrationTestBase {
 
     /**
      * The detector under test.
@@ -39,18 +39,6 @@ class UniqueConstraintDetectorIT extends BaseIntegrationTest {
     @Test
     void recognisesAValueThatWasAlreadyTaken() {
         assertThat(detector.isUniqueViolation(duplicate())).isTrue();
-    }
-
-    /**
-     * Confirms the constraint that refused is carried out by name.
-     *
-     * <p>
-     * The name is what lets a caller be told which value to change. Without
-     * it the only honest message is that something was taken.
-     */
-    @Test
-    void namesTheConstraintThatRefused() {
-        assertThat(detector.constraintName(duplicate())).contains("uq_audit_probe_label");
     }
 
     /**

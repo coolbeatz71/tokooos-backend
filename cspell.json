@@ -16,6 +16,7 @@
         "**/mvnw.cmd",
         "**/.mvn/**",
         "**/.cspell-words.txt",
-        "**/*.lock"
+        "**/*.lock",
+        "**/src/main/resources/**/message/*.properties"
     ]
 }

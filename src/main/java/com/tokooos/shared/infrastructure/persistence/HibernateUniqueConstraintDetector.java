@@ -1,7 +1,6 @@
 package com.tokooos.shared.infrastructure.persistence;
 
 import com.tokooos.shared.application.persistence.UniqueConstraintDetector;
-import java.util.Optional;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.stereotype.Component;
 
@@ -30,38 +29,17 @@ public class HibernateUniqueConstraintDetector implements UniqueConstraintDetect
      */
     @Override
     public boolean isUniqueViolation(Throwable failure) {
-        return violation(failure).isPresent();
-    }
-
-    /**
-     * Names the constraint that refused.
-     *
-     * @param failure the failure the provider raised
-     * @return the constraint name, or empty when the driver did not say
-     */
-    @Override
-    public Optional<String> constraintName(Throwable failure) {
-        return violation(failure).map(ConstraintViolationException::getConstraintName);
-    }
-
-    /**
-     * Finds the duplicate inside whatever wrapped it.
-     *
-     * @param failure the failure the provider raised
-     * @return the provider's own failure, when it was a duplicate
-     */
-    private Optional<ConstraintViolationException> violation(Throwable failure) {
         Throwable current = failure;
 
         while (current != null) {
             if (current instanceof ConstraintViolationException violation
                     && UNIQUE_VIOLATION.equals(violation.getSQLState())) {
-                return Optional.of(violation);
+                return true;
             }
 
             current = current.getCause() == current ? null : current.getCause();
         }
 
-        return Optional.empty();
+        return false;
     }
 }

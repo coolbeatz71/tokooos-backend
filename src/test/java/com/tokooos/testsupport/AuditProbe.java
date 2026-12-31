@@ -1,6 +1,6 @@
 package com.tokooos.testsupport;
 
-import com.tokooos.shared.kernel.Entity;
+import com.tokooos.shared.kernel.AggregateRoot;
 import jakarta.persistence.Column;
 import jakarta.persistence.Table;
 import java.util.UUID;
@@ -14,7 +14,7 @@ import java.util.UUID;
  */
 @jakarta.persistence.Entity
 @Table(name = "audit_probe", schema = "public")
-public class AuditProbe extends Entity {
+public class AuditProbe extends AggregateRoot {
 
     /**
      * A value with a unique index, so a duplicate can be provoked on purpose.

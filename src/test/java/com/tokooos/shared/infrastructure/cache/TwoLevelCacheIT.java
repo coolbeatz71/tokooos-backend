@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.tokooos.testsupport.BaseIntegrationTest;
+import com.tokooos.testsupport.IntegrationTestBase;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Set;
@@ -35,7 +35,7 @@ import tools.jackson.databind.ObjectMapper;
  * application: it holds its own near level, hears the same channel, and is
  * the one that would serve a revoked answer if the signal were missing.
  */
-class TwoLevelCacheIT extends BaseIntegrationTest {
+class TwoLevelCacheIT extends IntegrationTestBase {
 
     /**
      * How long the value may be reused, far longer than any test takes.
@@ -146,11 +146,11 @@ class TwoLevelCacheIT extends BaseIntegrationTest {
     @Test
     void answersAColdInstanceFromTheSharedLevel() {
         String key = key();
-        here.get(key, Set.class, LIFETIME, () -> Set.of("content.read", "content.publish"));
+        here.get(key, Set.class, LIFETIME, () -> Set.of("first.capability", "second.capability"));
 
         Set<?> restored = elsewhere.get(key, Set.class, LIFETIME, TwoLevelCacheIT::refuseSet);
 
-        assertThat(restored).isEqualTo(Set.of("content.read", "content.publish"));
+        assertThat(restored).isEqualTo(Set.of("first.capability", "second.capability"));
     }
 
     /**

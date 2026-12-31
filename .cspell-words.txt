@@ -127,3 +127,12 @@ nbproject
 
 # Account names
 coolbeatz
+configprops
+heapdump
+threaddump
+awaitility
+Awaitility
+unlocalised
+localised
+basenames
+basename

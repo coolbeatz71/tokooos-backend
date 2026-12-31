@@ -9,7 +9,7 @@ definitions.
 | **O**pen/closed | A `List<NotificationChannel>` is injected; adding a channel adds a class and changes nothing | A `switch` over an enum that grows every release |
 | **L**iskov | Ports are behavioural (`EmailSender.send`), small and honest | An implementation that throws `UnsupportedOperationException` |
 | **I**nterface segregation | `ArticleRepository` declares the four methods the module needs | A port extending `JpaRepository`, inheriting thirty methods nobody wanted |
-| **D**ependency inversion | Ports in `application`, adapters in `infrastructure` | An application class importing a driver, client, or `jakarta.persistence` |
+| **D**ependency inversion | Ports in `application`, adapters in `infrastructure`. The repository is the one exception: what it offers by identity is declared in `domain`, beside the aggregate | An application class importing a driver, client, or `jakarta.persistence` |
 
 The interface segregation point carries real weight here. Declare the port
 in `application` with the methods the use cases need, and let the Spring

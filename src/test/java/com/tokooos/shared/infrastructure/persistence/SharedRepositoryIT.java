@@ -1,6 +1,7 @@
 package com.tokooos.shared.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.tokooos.shared.application.failure.NotFoundException;
@@ -9,7 +10,7 @@ import com.tokooos.shared.application.paging.CursorPage;
 import com.tokooos.shared.domain.Specification;
 import com.tokooos.testsupport.AuditProbe;
 import com.tokooos.testsupport.AuditProbeRepository;
-import com.tokooos.testsupport.BaseIntegrationTest;
+import com.tokooos.testsupport.IntegrationTestBase;
 import com.tokooos.testsupport.MovableTime;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -31,7 +32,7 @@ import org.springframework.context.annotation.Import;
  * ties on the identity repeats rows and loses others.
  */
 @Import(MovableTime.class)
-class SharedRepositoryIT extends BaseIntegrationTest {
+class SharedRepositoryIT extends IntegrationTestBase {
 
     /**
      * The repository under test, declared as both the port and the provider.
@@ -63,6 +64,31 @@ class SharedRepositoryIT extends BaseIntegrationTest {
         assertThatThrownBy(() -> probes.findByIdOrThrow(absent))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("Could not find AuditProbe with id: 00000000-0000-0000-0000-00000000dead");
+    }
+
+    /**
+     * Confirms the existence guard refuses without reading the row.
+     *
+     * <p>
+     * It is the guard a slice uses when the thing has to be there but is
+     * never looked at, so it must refuse on the same terms as the one that
+     * loads: the same failure, naming the same kind of thing.
+     */
+    @Test
+    void refusesAnIdentityThatMatchesNoRow() {
+        assertThatThrownBy(() -> probes.existsByIdOrThrow(UUID.fromString("00000000-0000-0000-0000-00000000dead")))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessageContaining("AuditProbe");
+    }
+
+    /**
+     * Confirms the existence guard lets a row that is there pass.
+     */
+    @Test
+    void acceptsAnIdentityThatMatchesARow() {
+        AuditProbe saved = probes.saveAndFlush(new AuditProbe(UUID.randomUUID(), unique()));
+
+        assertThatCode(() -> probes.existsByIdOrThrow(saved.id())).doesNotThrowAnyException();
     }
 
     /**

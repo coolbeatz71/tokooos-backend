@@ -28,6 +28,8 @@
     </scm>
     <properties>
         <java.version>25</java.version>
+        <!-- Ahead of what the parent manages: 11.0.27 carries a critical rewrite rule flaw. -->
+        <tomcat.version>11.0.29</tomcat.version>
         <spotless.version>2.44.5</spotless.version>
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <sonar-maven-plugin.version>5.1.0.4751</sonar-maven-plugin.version>

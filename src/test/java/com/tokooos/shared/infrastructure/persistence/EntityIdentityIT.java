@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tokooos.testsupport.AuditProbe;
 import com.tokooos.testsupport.AuditProbeRepository;
-import com.tokooos.testsupport.BaseIntegrationTest;
+import com.tokooos.testsupport.IntegrationTestBase;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -21,7 +21,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * row, and whether they are the same thing is a question only the base can
  * answer. A wrong answer shows up as a row appearing twice in a collection.
  */
-class EntityIdentityIT extends BaseIntegrationTest {
+class EntityIdentityIT extends IntegrationTestBase {
 
     /**
      * Writes and reads the rows under test.

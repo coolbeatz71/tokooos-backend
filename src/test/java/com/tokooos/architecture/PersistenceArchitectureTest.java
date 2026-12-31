@@ -20,6 +20,7 @@ import com.tokooos.shared.kernel.SoftDeletable;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
+import org.springframework.stereotype.Controller;
 
 /**
  * Holds the persistence mapping to the two rules it cannot state itself.
@@ -53,6 +54,43 @@ class PersistenceArchitectureTest {
             }
         }
     };
+
+    /**
+     * Refuses a method that hands an entity out of the application.
+     */
+    private static final ArchCondition<JavaClass> RETURN_ONLY_WHAT_A_CLIENT_MAY_SEE = new ArchCondition<>(
+            "return only what a client may see") {
+
+        @Override
+        public void check(JavaClass surface, ConditionEvents events) {
+            surface
+                    .getMethods()
+                    .stream()
+                    .filter(method -> method.getRawReturnType().isAssignableTo(Entity.class))
+                    .forEach(method -> events
+                            .add(SimpleConditionEvent
+                                    .violated(surface,
+                                            surface.getName() + "." + method.getName() + " returns an entity")));
+        }
+    };
+
+    /**
+     * Nothing at the edge returns an entity.
+     *
+     * <p>
+     * An entity handed to a client is read after its transaction closed, so
+     * every relation it did not already hold is either a query per row or a
+     * failure, depending on a setting. It also publishes the shape of the
+     * table to anyone who asks for it, and that shape then cannot change.
+     */
+    @ArchTest
+    static final ArchRule nothingAtTheEdgeReturnsAnEntity = classes()
+            .that()
+            .resideInAPackage("..presentation..")
+            .or()
+            .areAnnotatedWith(Controller.class)
+            .should(RETURN_ONLY_WHAT_A_CLIENT_MAY_SEE)
+            .allowEmptyShould(true);
 
     /**
      * Refuses an entity that decides equality for itself.

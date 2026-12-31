@@ -16,7 +16,7 @@ for hook in pre-commit pre-push; do
 done
 
 if ! command -v trivy >/dev/null 2>&1; then
-    printf '%s\n' "${YELLOW}trivy is not installed, so the local dependency scan will be skipped${NC}"
+    printf '%s\n' "${YELLOW}trivy is not installed, so the dependency scan cannot run${NC}"
     printf '%s\n' "  brew install trivy"
 fi
 

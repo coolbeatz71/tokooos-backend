@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Refuses a direct push to a protected branch, and a branch whose name breaks
-# the project pattern.
+# Refuses a direct push to a protected branch, a branch whose name breaks the
+# project pattern, and work the reviewer has not seen.
 #
 # Installed by scripts/setup.sh. The repository is a submodule, so its real
 # hooks directory is not .git/hooks; `git rev-parse --git-path hooks` is what
@@ -31,3 +31,5 @@ esac
 "$ROOT/scripts/check-branch-name.sh" "$BRANCH" || exit 1
 
 printf '%s\n' "${GREEN}pre-push${NC} branch accepted"
+
+"$ROOT/scripts/review-gate.sh" || exit 1

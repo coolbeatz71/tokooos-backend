@@ -3,7 +3,7 @@ package com.tokooos.shared.infrastructure.event;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-import com.tokooos.testsupport.BaseIntegrationTest;
+import com.tokooos.testsupport.IntegrationTestBase;
 import com.tokooos.testsupport.ProbeHappened;
 import com.tokooos.testsupport.RegistryProbe;
 import java.time.Duration;
@@ -24,7 +24,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * framework expects and the migration lacks would surface here and nowhere
  * else until the first event was published in production.
  */
-class EventPublicationRegistryIT extends BaseIntegrationTest {
+class EventPublicationRegistryIT extends IntegrationTestBase {
 
     /**
      * How long to wait for a listener that runs after the commit.

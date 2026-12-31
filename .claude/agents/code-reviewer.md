@@ -108,6 +108,22 @@ Then, and only then, edit the spec:
 - When every box in a spec is ticked, tick that spec's line in
   `docs/identity-module/specs/00-index.md`. Not before.
 
+## Record that you ran
+
+After reporting, and whatever the verdict:
+
+```
+./scripts/review-gate.sh record
+```
+
+This writes the reviewed commit outside the working tree, so it is neither a
+file you edited nor something that can be committed. The pre-push hook reads
+it and refuses to push work no review has seen.
+
+Record a **partial** and a **blocked** verdict too. The record says the work
+was looked at, not that it was approved; what was found is in your report and
+in the spec.
+
 ## Reporting
 
 - The verdict, and which boxes you ticked.

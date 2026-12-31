@@ -1,6 +1,7 @@
 package com.tokooos.shared.application.paging;
 
 import com.tokooos.shared.application.failure.BadRequestException;
+import com.tokooos.shared.kernel.Entity;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Base64;
@@ -23,6 +24,21 @@ public record Cursor(Instant sortedAt, UUID id) {
      * Separates the two halves inside the encoded form.
      */
     private static final String SEPARATOR = "|";
+
+    /**
+     * Builds the cursor that continues from one persisted row.
+     *
+     * <p>
+     * The same sort key and tie break the repository ordered by, so a marker
+     * handed out means the same thing when it comes back. Built here rather
+     * than at the edge, which holds rows only long enough to map them.
+     *
+     * @param row the row the cursor points at
+     * @return the cursor continuing from that row
+     */
+    public static Cursor pointingAt(Entity row) {
+        return new Cursor(row.createdAt(), row.id());
+    }
 
     /**
      * Encodes the cursor into the opaque value a client echoes back.

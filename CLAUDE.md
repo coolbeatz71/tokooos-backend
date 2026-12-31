@@ -143,6 +143,15 @@ alone.
 
 - Never push, open a pull request, or touch the remote unless the message
   asking for the work says to.
+- Never report work as finished before both suites and `precheck --all` have
+  passed on exactly the files as they now stand. Every other gate fires on a
+  commit or a push, so work that is neither sits unexamined and gets called
+  done. `./scripts/verify-gate.sh` is the check, and a stop hook runs it.
+- Never push or open a pull request for a spec before `code-reviewer` has run
+  on that branch. It runs last, not eventually: a review after the pull
+  request is open is a review of something already being read by somebody
+  else. `./scripts/review-gate.sh` is the check, and the pre-push hook runs
+  it.
 - Never mention AI, Claude, or an assistant in a commit message or a pull
   request description.
 - Report what was actually run. A test that was not executed is not a
@@ -203,6 +212,20 @@ agent reports and ticks nothing.
 
 A commit is blocked when the staged change fails the gate. Set
 `SKIP_PRECHECK=1` to bypass deliberately, and say so when you do.
+
+Three gates, each at the moment the one before it cannot reach:
+
+| Gate | Fires on | Refuses |
+| --- | --- | --- |
+| `precheck.sh` | A commit, and a write | A staged change that breaks format, CRAP or dependencies |
+| `verify-gate.sh` | Finishing a turn | Edited code that no suite and no precheck has seen |
+| `review-gate.sh` | A push | Work `code-reviewer` has not looked at |
+
+The middle one exists because the other two sit at a commit and a push.
+Work that is neither was reported as done while nothing had run on it, more
+than once. Each takes an environment variable to bypass deliberately:
+`SKIP_PRECHECK`, `SKIP_VERIFY`, `SKIP_REVIEW`. Using one is a decision to
+say out loud, which is the difference between skipping and forgetting.
 
 Two rules that are easy to get wrong and expensive to get wrong:
 
