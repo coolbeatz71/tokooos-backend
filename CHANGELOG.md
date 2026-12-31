@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/coolbeatz71/tokooos-backend/compare/v1.2.0...v1.3.0) (2026-12-31)
+
+
+### Features
+
+* build the shared presentation tier ([d60ac12](https://github.com/coolbeatz71/tokooos-backend/commit/d60ac12ad792349c94502b8f944abe224dcabfb4))
+
 ## [1.2.0](https://github.com/coolbeatz71/tokooos-backend/compare/v1.1.0...v1.2.0) (2026-12-23)
 
 
